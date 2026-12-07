@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Settings | Expense Tracker</title>
+  <meta name="description" content="Manage your Expense Tracker preferences, password, email verification and account data." />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="/src/styles/variables.css" />
+  <link rel="stylesheet" href="/src/styles/global.css" />
+  <link rel="stylesheet" href="/src/styles/components.css" />
+  <link rel="stylesheet" href="/src/styles/dashboard.css" />
+  <link rel="stylesheet" href="/src/styles/responsive.css" />
+  <link rel="stylesheet" href="/src/styles/themes.css" />
+  <script>
+    (function () {
+      try {
+        var theme = localStorage.getItem("expense-tracker-theme") || "system";
+        var dark = theme === "dark" || (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+        document.documentElement.style.colorScheme = dark ? "dark" : "light";
+      } catch (error) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="/src/styles/fintech.css" />
+</head>
+<body class="app-body">
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation"></aside>
+    <div class="app-main">
+      <header class="topbar" id="topbar"></header>
+      <main class="page-content">
+        <section class="page-header">
+          <div>
+            <span class="eyebrow"><i data-lucide="settings" class="icon icon-sm"></i> Account</span>
+            <h2 class="page-heading">Settings</h2>
+            <p class="page-subheading">Control your preferences, security and stored data.</p>
+          </div>
+          <div class="page-actions">
+            <button class="btn btn-outline" type="button" id="settingsSignOut">
+              <i data-lucide="log-out" class="icon"></i> Sign out
+            </button>
+          </div>
+        </section>
+
+        <div class="settings-grid">
+          <section class="card settings-card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Preferences</h3>
+                <p class="card-subtitle">Currency and appearance across the app.</p>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="form-message" data-form-message hidden></div>
+              <form id="preferencesForm" novalidate>
+                <div class="form-field">
+                  <label for="preferredCurrency">Currency</label>
+                  <select class="form-control" id="preferredCurrency" name="currency"></select>
+                  <span class="form-hint">Changes how amounts are displayed. Existing values are not converted.</span>
+                  <span class="form-error" hidden></span>
+                </div>
+                <div class="form-field">
+                  <label for="preferredTheme">Theme</label>
+                  <select class="form-control" id="preferredTheme" name="theme">
+                    <option value="system">Match system</option>
+                    <option value="light">Light</option>
+                    <option value="dark">Dark</option>
+                  </select>
+                  <span class="form-error" hidden></span>
+                </div>
+              </form>
+            </div>
+            <div class="modal-footer" style="border-top: 1px solid var(--border)">
+              <button class="btn btn-primary" type="submit" form="preferencesForm" id="savePreferencesButton">
+                <i data-lucide="check" class="icon"></i> Save preferences
+              </button>
+            </div>
+          </section>
+
+          <section class="card settings-card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Email verification</h3>
+                <p class="card-subtitle">Keep your account recovery details secure.</p>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="settings-row">
+                <div class="settings-row-text">
+                  <strong id="verificationStatusText">Checking status…</strong>
+                  <p id="verificationStatusHelp">Verifying your email helps protect your account.</p>
+                </div>
+                <span class="badge badge-neutral" id="verificationStatusBadge">—</span>
+              </div>
+              <button class="btn btn-outline btn-sm" type="button" id="settingsResendVerification" hidden>
+                <i data-lucide="mail" class="icon"></i> Resend verification email
+              </button>
+              <p class="form-hint">Email addresses cannot be changed here. Create a new account if you need a different address.</p>
+            </div>
+          </section>
+
+          <section class="card settings-card span-2">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Change password</h3>
+                <p class="card-subtitle">Use at least 8 characters with letters and numbers.</p>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="form-message" data-form-message hidden></div>
+              <form id="passwordForm" novalidate>
+                <div class="form-grid">
+                  <div class="form-field span-2">
+                    <label for="currentPassword">Current password *</label>
+                    <div class="input-group">
+                      <input class="form-control" type="password" id="currentPassword" name="currentPassword" autocomplete="current-password" required />
+                      <button class="input-suffix icon-btn" type="button" data-password-toggle="currentPassword" aria-label="Show password">
+                        <i data-lucide="eye" class="icon"></i>
+                      </button>
+                    </div>
+                    <span class="form-error" hidden></span>
+                  </div>
+                  <div class="form-field">
+                    <label for="newPassword">New password *</label>
+                    <div class="input-group">
+                      <input class="form-control" type="password" id="newPassword" name="newPassword" autocomplete="new-password" required />
+                      <button class="input-suffix icon-btn" type="button" data-password-toggle="newPassword" aria-label="Show password">
+                        <i data-lucide="eye" class="icon"></i>
+                      </button>
+                    </div>
+                    <span class="form-error" hidden></span>
+                  </div>
+                  <div class="form-field">
+                    <label for="confirmNewPassword">Confirm new password *</label>
+                    <div class="input-group">
+                      <input class="form-control" type="password" id="confirmNewPassword" name="confirmPassword" autocomplete="new-password" required />
+                      <button class="input-suffix icon-btn" type="button" data-password-toggle="confirmNewPassword" aria-label="Show password">
+                        <i data-lucide="eye" class="icon"></i>
+                      </button>
+                    </div>
+                    <span class="form-error" hidden></span>
+                  </div>
+                </div>
+              </form>
+            </div>
+            <div class="modal-footer" style="border-top: 1px solid var(--border)">
+              <button class="btn btn-outline" type="button" data-cancel-password>Clear</button>
+              <button class="btn btn-primary" type="submit" form="passwordForm" id="changePasswordButton">
+                <i data-lucide="lock" class="icon"></i> Change password
+              </button>
+            </div>
+          </section>
+
+          <section class="card settings-card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Demo data</h3>
+                <p class="card-subtitle">Explore the app with sample records.</p>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="settings-row" style="border-bottom: 0; padding-bottom: 0">
+                <div class="settings-row-text">
+                  <strong>Add sample data</strong>
+                  <p>Adds 12 expenses, monthly budgets and 3 savings goals. Your existing data is kept.</p>
+                </div>
+              </div>
+              <button class="btn btn-outline btn-sm" type="button" id="generateDemoButton">
+                <i data-lucide="sparkles" class="icon"></i> Generate demo data
+              </button>
+            </div>
+          </section>
+
+          <section class="card settings-card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Data and account</h3>
+                <p class="card-subtitle">These actions cannot be undone.</p>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="settings-row">
+                <div class="settings-row-text">
+                  <strong>Clear financial data</strong>
+                  <p>Delete schedules, income, wallets, expenses, budgets and savings goals. Categories and your account stay.</p>
+                </div>
+                <button class="btn btn-danger-soft btn-sm" type="button" id="clearDataButton">
+                  <i data-lucide="eraser" class="icon"></i> Clear data
+                </button>
+              </div>
+              <div class="settings-row">
+                <div class="settings-row-text">
+                  <strong>Delete account</strong>
+                  <p>Permanently delete your account and every record stored for it.</p>
+                </div>
+                <button class="btn btn-danger btn-sm" type="button" id="deleteAccountButton">
+                  <i data-lucide="trash-2" class="icon"></i> Delete account
+                </button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+      <footer class="app-footer" id="app-footer"></footer>
+    </div>
+  </div>
+  <script type="module" src="/src/app.js"></script>
+</body>
+</html>

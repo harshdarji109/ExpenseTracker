@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reports | Expense Tracker</title>
+  <meta name="description" content="Analyse spending by category, payment method and month with interactive charts and exportable reports." />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="/src/styles/variables.css" />
+  <link rel="stylesheet" href="/src/styles/global.css" />
+  <link rel="stylesheet" href="/src/styles/components.css" />
+  <link rel="stylesheet" href="/src/styles/dashboard.css" />
+  <link rel="stylesheet" href="/src/styles/responsive.css" />
+  <link rel="stylesheet" href="/src/styles/themes.css" />
+  <script>
+    (function () {
+      try {
+        var theme = localStorage.getItem("expense-tracker-theme") || "system";
+        var dark = theme === "dark" || (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+        document.documentElement.style.colorScheme = dark ? "dark" : "light";
+      } catch (error) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="/src/styles/fintech.css" />
+</head>
+<body class="app-body">
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation"></aside>
+    <div class="app-main">
+      <header class="topbar" id="topbar"></header>
+      <main class="page-content">
+        <section class="page-header">
+          <div>
+            <span class="eyebrow"><i data-lucide="chart-pie" class="icon icon-sm"></i> Reports</span>
+            <h2 class="page-heading">Spending reports</h2>
+            <p class="page-subheading">Understand where your money goes, month by month.</p>
+          </div>
+          <div class="page-actions">
+            <button class="btn btn-outline" type="button" id="exportReportButton">
+              <i data-lucide="download" class="icon"></i> Export CSV
+            </button>
+          </div>
+        </section>
+
+        <section class="card" style="margin-bottom: 20px">
+          <div class="card-body">
+            <div class="report-filters">
+              <div class="form-field">
+                <label for="reportMode">Report period</label>
+                <select class="form-control" id="reportMode">
+                  <option value="month">Monthly</option>
+                  <option value="year">Yearly</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="reportMonth">Month</label>
+                <input class="form-control" type="month" id="reportMonth" />
+              </div>
+              <div class="form-field">
+                <label for="reportYear">Year</label>
+                <select class="form-control" id="reportYear"></select>
+              </div>
+              <div class="form-field">
+                <label class="sr-only" for="applyReportButton">Apply report period</label>
+                <button class="btn btn-primary" type="button" id="applyReportButton">
+                  <i data-lucide="refresh-cw" class="icon"></i> Refresh
+                </button>
+              </div>
+            </div>
+            <div class="report-note">
+              <i data-lucide="info" class="icon"></i>
+              <span id="reportNote">Choose a period to generate your report.</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="summary-strip" aria-label="Report summary">
+          <div class="summary-item">
+            <span class="summary-item-icon"><i data-lucide="receipt-text" class="icon"></i></span>
+            <span class="summary-item-text"><span class="summary-item-label">Total spent</span><span class="summary-item-value" id="reportTotal">—</span></span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-item-icon"><i data-lucide="activity" class="icon"></i></span>
+            <span class="summary-item-text"><span class="summary-item-label">Average expense</span><span class="summary-item-value" id="reportAverage">—</span></span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-item-icon"><i data-lucide="trending-up" class="icon"></i></span>
+            <span class="summary-item-text"><span class="summary-item-label">Highest expense</span><span class="summary-item-value" id="reportHighest">—</span></span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-item-icon"><i data-lucide="tag" class="icon"></i></span>
+            <span class="summary-item-text"><span class="summary-item-label">Top category</span><span class="summary-item-value" id="reportTopCategory">—</span></span>
+          </div>
+        </section>
+
+        <div class="report-charts">
+          <section class="card chart-card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Spending trend</h3>
+                <p class="card-subtitle" id="trendSubtitle">Monthly totals</p>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="chart-container chart-container-lg">
+                <canvas id="reportTrendChart" role="img" aria-label="Bar chart of spending over the report period"></canvas>
+                <div class="chart-empty" id="reportTrendEmpty">
+                  <i data-lucide="chart-column" class="icon"></i>
+                  <span>No expenses in this period</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card chart-card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Category split</h3>
+                <p class="card-subtitle">Share of spending by category</p>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="chart-container chart-container-sm">
+                <canvas id="reportCategoryChart" role="img" aria-label="Doughnut chart of spending by category"></canvas>
+                <div class="chart-empty" id="reportCategoryEmpty">
+                  <i data-lucide="chart-pie" class="icon"></i>
+                  <span>No category data to show</span>
+                </div>
+              </div>
+              <div class="chart-legend" id="reportCategoryLegend"></div>
+            </div>
+          </section>
+        </div>
+
+        <div class="report-tables">
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Category breakdown</h3>
+                <p class="card-subtitle" id="categoryBreakdownSubtitle">Where your money went</p>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="category-breakdown" id="categoryBreakdown">
+                <div class="skeleton-card"><span class="skeleton skeleton-line w-60"></span><span class="skeleton skeleton-line w-40"></span></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Payment methods</h3>
+                <p class="card-subtitle">How you paid</p>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="chart-container chart-container-sm">
+                <canvas id="reportPaymentChart" role="img" aria-label="Doughnut chart of spending by payment method"></canvas>
+                <div class="chart-empty" id="reportPaymentEmpty">
+                  <i data-lucide="credit-card" class="icon"></i>
+                  <span>No payment data to show</span>
+                </div>
+              </div>
+              <div class="chart-legend" id="reportPaymentLegend"></div>
+            </div>
+          </section>
+        </div>
+
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Top expenses</h3>
+              <p class="card-subtitle">The largest transactions in this period</p>
+            </div>
+            <a class="link-arrow" href="expenses.html">All expenses <i data-lucide="arrow-right" class="icon icon-sm"></i></a>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table responsive-table">
+              <thead>
+                <tr>
+                  <th scope="col">Expense</th>
+                  <th scope="col">Category</th>
+                  <th scope="col">Date</th>
+                  <th scope="col">Amount</th>
+                </tr>
+              </thead>
+              <tbody id="topExpensesBody">
+                <tr class="skeleton-row">
+                  <td><span class="skeleton skeleton-line"></span></td>
+                  <td><span class="skeleton skeleton-line"></span></td>
+                  <td><span class="skeleton skeleton-line"></span></td>
+                  <td><span class="skeleton skeleton-line"></span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+      <footer class="app-footer" id="app-footer"></footer>
+    </div>
+  </div>
+  <script type="module" src="/src/app.js"></script>
+</body>
+</html>

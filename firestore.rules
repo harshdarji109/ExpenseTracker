@@ -1,0 +1,279 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return signedIn() && request.auth.uid == userId;
+    }
+
+    function isNonEmptyString(value, maxLength) {
+      return value is string && value.size() > 0 && value.size() <= maxLength;
+    }
+
+    function isOptionalString(value, maxLength) {
+      return value is string && value.size() <= maxLength;
+    }
+
+    function isValidAmount(value) {
+      return value is int && value > 0 && value <= 10000000000;
+    }
+
+    function isValidCurrency(value) {
+      return value in ['INR', 'USD', 'EUR', 'GBP', 'AED'];
+    }
+
+    function isValidTheme(value) {
+      return value in ['light', 'dark', 'system'];
+    }
+
+    function isValidPaymentMethod(value) {
+      return value in ['cash', 'upi', 'debit-card', 'credit-card', 'bank-transfer', 'other'];
+    }
+
+    function isValidColor(value) {
+      return value is string && value.matches('^#[0-9A-Fa-f]{6}$');
+    }
+
+    function categoryExists(userId, categoryId) {
+      return categoryId == null
+        || exists(/databases/$(database)/documents/users/$(userId)/categories/$(categoryId));
+    }
+
+    function goalExists(userId, goalId) {
+      return exists(/databases/$(database)/documents/users/$(userId)/savingsGoals/$(goalId));
+    }
+
+    match /users/{userId} {
+      allow read, delete: if isOwner(userId);
+
+      allow create: if isOwner(userId)
+        && request.resource.data.keys().hasOnly([
+          'uid', 'fullName', 'email', 'currency', 'theme', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.uid == userId
+        && request.resource.data.email == request.auth.token.email
+        && isNonEmptyString(request.resource.data.fullName, 80)
+        && isValidCurrency(request.resource.data.currency)
+        && isValidTheme(request.resource.data.theme)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+
+      allow update: if isOwner(userId)
+        && request.resource.data.keys().hasOnly([
+          'uid', 'fullName', 'email', 'currency', 'theme', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.email == resource.data.email
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time
+        && isNonEmptyString(request.resource.data.fullName, 80)
+        && isValidCurrency(request.resource.data.currency)
+        && isValidTheme(request.resource.data.theme);
+
+      match /categories/{categoryId} {
+        allow read, delete: if isOwner(userId);
+
+        allow create: if isOwner(userId)
+          && request.resource.data.keys().hasOnly([
+            'categoryName', 'icon', 'color', 'isDefault', 'isArchived', 'createdAt', 'updatedAt'
+          ])
+          && isNonEmptyString(request.resource.data.categoryName, 40)
+          && isNonEmptyString(request.resource.data.icon, 60)
+          && isValidColor(request.resource.data.color)
+          && request.resource.data.isDefault is bool
+          && request.resource.data.isArchived is bool
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.updatedAt == request.time;
+
+        allow update: if isOwner(userId)
+          && request.resource.data.keys().hasOnly([
+            'categoryName', 'icon', 'color', 'isDefault', 'isArchived', 'createdAt', 'updatedAt'
+          ])
+          && request.resource.data.createdAt == resource.data.createdAt
+          && request.resource.data.updatedAt == request.time
+          && isNonEmptyString(request.resource.data.categoryName, 40)
+          && isNonEmptyString(request.resource.data.icon, 60)
+          && isValidColor(request.resource.data.color)
+          && request.resource.data.isDefault is bool
+          && request.resource.data.isArchived is bool;
+      }
+
+      function walletExists(id) {
+        return id == null || (isNonEmptyString(id, 128)
+          && exists(/databases/$(database)/documents/users/$(userId)/wallets/$(id)));
+      }
+
+      match /wallets/{id} {
+        allow read, delete: if isOwner(userId);
+        allow create, update: if isOwner(userId)
+          && request.resource.data.keys().hasOnly(['title','opening','archived'])
+          && isNonEmptyString(request.resource.data.title, 80)
+          && request.resource.data.opening is int
+          && request.resource.data.opening >= 0 && request.resource.data.opening <= 10000000000
+          && request.resource.data.archived is bool;
+      }
+
+      match /income/{id} {
+        allow read, delete: if isOwner(userId);
+        allow create, update: if isOwner(userId)
+          && request.resource.data.keys().hasOnly(['title','amountPaise','walletId','date'])
+          && isNonEmptyString(request.resource.data.title, 80)
+          && isValidAmount(request.resource.data.amountPaise)
+          && walletExists(request.resource.data.walletId)
+          && request.resource.data.date is timestamp;
+      }
+
+      match /recurring/{id} {
+        allow read, delete: if isOwner(userId);
+        allow create, update: if isOwner(userId)
+          && request.resource.data.keys().hasOnly(['title','amountPaise','walletId','kind','categoryId',
+                'frequency','anchor','nextDate','active','paymentMethod'])
+          && isNonEmptyString(request.resource.data.title, 80)
+          && isValidAmount(request.resource.data.amountPaise)
+          && walletExists(request.resource.data.walletId)
+          && request.resource.data.frequency in ['weekly','monthly','yearly']
+          && request.resource.data.anchor is int && request.resource.data.anchor >= 1
+          && request.resource.data.anchor <= 31
+          && request.resource.data.nextDate is string
+          && request.resource.data.nextDate.matches('^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$')
+          && request.resource.data.active is bool
+          && isValidPaymentMethod(request.resource.data.paymentMethod)
+          && ((request.resource.data.kind == 'income' && request.resource.data.categoryId == null)
+            || (request.resource.data.kind == 'expense'
+              && isNonEmptyString(request.resource.data.categoryId, 200)
+              && categoryExists(userId, request.resource.data.categoryId)));
+      }
+
+      match /expenses/{expenseId} {
+        allow read, delete: if isOwner(userId);
+
+        allow create: if isOwner(userId)
+          && request.resource.data.keys().hasOnly([
+            'title', 'amountPaise', 'categoryId', 'expenseDate', 'paymentMethod',
+            'description', 'walletId', 'createdAt', 'updatedAt'
+          ])
+          && isNonEmptyString(request.resource.data.title, 120)
+          && isValidAmount(request.resource.data.amountPaise)
+          && isNonEmptyString(request.resource.data.categoryId, 200)
+          && categoryExists(userId, request.resource.data.categoryId)
+          && walletExists(request.resource.data.get('walletId', null))
+          && request.resource.data.expenseDate is timestamp
+          && isValidPaymentMethod(request.resource.data.paymentMethod)
+          && isOptionalString(request.resource.data.description, 500)
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.updatedAt == request.time;
+
+        allow update: if isOwner(userId)
+          && request.resource.data.keys().hasOnly([
+            'title', 'amountPaise', 'categoryId', 'expenseDate', 'paymentMethod',
+            'description', 'walletId', 'createdAt', 'updatedAt'
+          ])
+          && request.resource.data.createdAt == resource.data.createdAt
+          && request.resource.data.updatedAt == request.time
+          && isNonEmptyString(request.resource.data.title, 120)
+          && isValidAmount(request.resource.data.amountPaise)
+          && isNonEmptyString(request.resource.data.categoryId, 200)
+          && categoryExists(userId, request.resource.data.categoryId)
+          && walletExists(request.resource.data.get('walletId', null))
+          && request.resource.data.expenseDate is timestamp
+          && isValidPaymentMethod(request.resource.data.paymentMethod)
+          && isOptionalString(request.resource.data.description, 500);
+      }
+
+      match /budgets/{budgetId} {
+        allow read, delete: if isOwner(userId);
+
+        allow create: if isOwner(userId)
+          && request.resource.data.keys().hasOnly([
+            'categoryId', 'budgetAmountPaise', 'month', 'year', 'createdAt', 'updatedAt'
+          ])
+          && (request.resource.data.categoryId == null
+            || isNonEmptyString(request.resource.data.categoryId, 200))
+          && categoryExists(userId, request.resource.data.categoryId)
+          && isValidAmount(request.resource.data.budgetAmountPaise)
+          && request.resource.data.month is int
+          && request.resource.data.month >= 1
+          && request.resource.data.month <= 12
+          && request.resource.data.year is int
+          && request.resource.data.year >= 2000
+          && request.resource.data.year <= 2100
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.updatedAt == request.time;
+
+        allow update: if isOwner(userId)
+          && request.resource.data.keys().hasOnly([
+            'categoryId', 'budgetAmountPaise', 'month', 'year', 'createdAt', 'updatedAt'
+          ])
+          && request.resource.data.createdAt == resource.data.createdAt
+          && request.resource.data.updatedAt == request.time
+          && (request.resource.data.categoryId == null
+            || isNonEmptyString(request.resource.data.categoryId, 200))
+          && categoryExists(userId, request.resource.data.categoryId)
+          && isValidAmount(request.resource.data.budgetAmountPaise)
+          && request.resource.data.month is int
+          && request.resource.data.month >= 1
+          && request.resource.data.month <= 12
+          && request.resource.data.year is int
+          && request.resource.data.year >= 2000
+          && request.resource.data.year <= 2100;
+      }
+
+      match /savingsGoals/{goalId} {
+        allow read, delete: if isOwner(userId);
+
+        allow create: if isOwner(userId)
+          && request.resource.data.keys().hasOnly([
+            'goalName', 'targetAmountPaise', 'targetDate', 'description', 'createdAt', 'updatedAt'
+          ])
+          && isNonEmptyString(request.resource.data.goalName, 80)
+          && isValidAmount(request.resource.data.targetAmountPaise)
+          && request.resource.data.targetDate is timestamp
+          && isOptionalString(request.resource.data.description, 500)
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.updatedAt == request.time;
+
+        allow update: if isOwner(userId)
+          && request.resource.data.keys().hasOnly([
+            'goalName', 'targetAmountPaise', 'targetDate', 'description', 'createdAt', 'updatedAt'
+          ])
+          && request.resource.data.createdAt == resource.data.createdAt
+          && request.resource.data.updatedAt == request.time
+          && isNonEmptyString(request.resource.data.goalName, 80)
+          && isValidAmount(request.resource.data.targetAmountPaise)
+          && request.resource.data.targetDate is timestamp
+          && isOptionalString(request.resource.data.description, 500);
+
+        match /contributions/{contributionId} {
+          allow read: if isOwner(userId);
+          allow delete: if isOwner(userId);
+
+          allow create: if isOwner(userId)
+            && goalExists(userId, goalId)
+            && request.resource.data.keys().hasOnly([
+              'amountPaise', 'contributionDate', 'notes', 'createdAt', 'updatedAt'
+            ])
+            && isValidAmount(request.resource.data.amountPaise)
+            && request.resource.data.contributionDate is timestamp
+            && isOptionalString(request.resource.data.notes, 300)
+            && request.resource.data.createdAt == request.time
+            && request.resource.data.updatedAt == request.time;
+
+          allow update: if isOwner(userId)
+            && goalExists(userId, goalId)
+            && request.resource.data.keys().hasOnly([
+              'amountPaise', 'contributionDate', 'notes', 'createdAt', 'updatedAt'
+            ])
+            && request.resource.data.createdAt == resource.data.createdAt
+            && request.resource.data.updatedAt == request.time
+            && isValidAmount(request.resource.data.amountPaise)
+            && request.resource.data.contributionDate is timestamp
+            && isOptionalString(request.resource.data.notes, 300);
+        }
+      }
+    }
+  }
+}

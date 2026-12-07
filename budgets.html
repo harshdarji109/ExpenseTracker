@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Budgets | Expense Tracker</title>
+  <meta name="description" content="Set an overall monthly budget and category limits, then track utilization and alerts in real time." />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="/src/styles/variables.css" />
+  <link rel="stylesheet" href="/src/styles/global.css" />
+  <link rel="stylesheet" href="/src/styles/components.css" />
+  <link rel="stylesheet" href="/src/styles/dashboard.css" />
+  <link rel="stylesheet" href="/src/styles/responsive.css" />
+  <link rel="stylesheet" href="/src/styles/themes.css" />
+  <script>
+    (function () {
+      try {
+        var theme = localStorage.getItem("expense-tracker-theme") || "system";
+        var dark = theme === "dark" || (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+        document.documentElement.style.colorScheme = dark ? "dark" : "light";
+      } catch (error) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="/src/styles/fintech.css" />
+</head>
+<body class="app-body">
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation"></aside>
+    <div class="app-main">
+      <header class="topbar" id="topbar"></header>
+      <main class="page-content">
+        <section class="page-header">
+          <div>
+            <span class="eyebrow"><i data-lucide="wallet" class="icon icon-sm"></i> Planning</span>
+            <h2 class="page-heading">Monthly budgets</h2>
+            <p class="page-subheading">Give every category a limit and get warned before you overspend.</p>
+          </div>
+          <div class="page-actions">
+            <button class="btn btn-primary" type="button" id="addBudgetButton">
+              <i data-lucide="plus" class="icon"></i> Add category budget
+            </button>
+          </div>
+        </section>
+
+        <section class="card budget-hero" aria-label="Budget overview">
+          <div class="budget-hero-top">
+            <div>
+              <span class="eyebrow"><i data-lucide="calendar-days" class="icon icon-sm"></i> Budget period</span>
+              <h3 class="card-title" style="font-size: 20px; margin-top: 6px">Budget for <span id="heroMonth">—</span></h3>
+              <p class="card-subtitle" id="heroStatusText">Loading your budget…</p>
+            </div>
+            <div class="hero-actions" style="align-items: center">
+              <button class="icon-btn icon-btn-bordered" type="button" id="prevMonth" aria-label="Previous month"><i data-lucide="chevron-left" class="icon"></i></button>
+              <input class="form-control" type="month" id="budgetMonth" aria-label="Select budget month" style="width: auto" />
+              <button class="icon-btn icon-btn-bordered" type="button" id="nextMonth" aria-label="Next month"><i data-lucide="chevron-right" class="icon"></i></button>
+              <button class="btn btn-ghost btn-sm" type="button" id="currentMonth">This month</button>
+              <button class="btn btn-primary btn-sm" type="button" id="editOverall">
+                <i data-lucide="pencil" class="icon"></i> Set overall
+              </button>
+              <button class="btn btn-ghost btn-sm" type="button" id="removeOverall" hidden>
+                <i data-lucide="trash-2" class="icon"></i> Remove
+              </button>
+            </div>
+          </div>
+
+          <div class="budget-hero-values">
+            <div class="budget-value-block">
+              <span class="budget-value-label">Budget allocated</span>
+              <div class="budget-value-number" id="heroAllocated">—</div>
+            </div>
+            <div class="budget-value-block">
+              <span class="budget-value-label">Spent so far</span>
+              <div class="budget-value-number" id="heroSpent">—</div>
+            </div>
+            <div class="budget-value-block">
+              <span class="budget-value-label">Remaining</span>
+              <div class="budget-value-number" id="heroRemaining">—</div>
+            </div>
+            <div class="budget-value-block">
+              <span class="budget-value-label">Utilization</span>
+              <div class="budget-value-number" id="heroUtilization">—</div>
+            </div>
+          </div>
+
+          <div class="progress progress-lg">
+            <span class="progress-bar" id="heroProgress" style="width: 0%"></span>
+          </div>
+          <div class="progress-meta">
+            <span>Overall spending against the monthly budget</span>
+            <span id="heroPercent">0%</span>
+          </div>
+
+          <div id="budgetAlerts" style="margin-top: 16px"></div>
+        </section>
+
+        <div class="toolbar-row">
+          <div>
+            <h3 class="card-title" style="font-size: 16px">Category budgets</h3>
+            <p class="card-subtitle">Category budgets are compared with actual spending for the selected month.</p>
+          </div>
+          <button class="btn btn-outline btn-sm" type="button" id="addBudgetButtonSecondary">
+            <i data-lucide="plus" class="icon"></i> Add category budget
+          </button>
+        </div>
+
+        <section class="budget-grid" id="budgetGrid" aria-live="polite">
+          <div class="skeleton-card"><span class="skeleton skeleton-circle"></span><span class="skeleton skeleton-line w-60"></span><span class="skeleton skeleton-line w-40"></span></div>
+          <div class="skeleton-card"><span class="skeleton skeleton-circle"></span><span class="skeleton skeleton-line w-60"></span><span class="skeleton skeleton-line w-40"></span></div>
+        </section>
+
+        <section class="card" id="suggestionsCard" style="margin-top: 20px" hidden>
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Suggested budgets</h3>
+              <p class="card-subtitle">Categories with spending but no budget yet, based on this month.</p>
+            </div>
+          </div>
+          <div class="card-body" id="suggestionList"></div>
+        </section>
+      </main>
+      <footer class="app-footer" id="app-footer"></footer>
+    </div>
+  </div>
+  <script type="module" src="/src/app.js"></script>
+</body>
+</html>

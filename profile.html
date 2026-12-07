@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Profile | Expense Tracker</title>
+  <meta name="description" content="View and update your Expense Tracker profile, account details and email verification status." />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="/src/styles/variables.css" />
+  <link rel="stylesheet" href="/src/styles/global.css" />
+  <link rel="stylesheet" href="/src/styles/components.css" />
+  <link rel="stylesheet" href="/src/styles/dashboard.css" />
+  <link rel="stylesheet" href="/src/styles/responsive.css" />
+  <link rel="stylesheet" href="/src/styles/themes.css" />
+  <script>
+    (function () {
+      try {
+        var theme = localStorage.getItem("expense-tracker-theme") || "system";
+        var dark = theme === "dark" || (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+        document.documentElement.style.colorScheme = dark ? "dark" : "light";
+      } catch (error) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="/src/styles/fintech.css" />
+</head>
+<body class="app-body">
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation"></aside>
+    <div class="app-main">
+      <header class="topbar" id="topbar"></header>
+      <main class="page-content">
+        <section class="page-header">
+          <div>
+            <span class="eyebrow"><i data-lucide="user-round" class="icon icon-sm"></i> Account</span>
+            <h2 class="page-heading">Your profile</h2>
+            <p class="page-subheading">Manage the personal details attached to your account.</p>
+          </div>
+          <div class="page-actions">
+            <a class="btn btn-outline" href="settings.html">
+              <i data-lucide="settings" class="icon"></i> Account settings
+            </a>
+          </div>
+        </section>
+
+        <div class="profile-grid">
+          <aside class="card profile-summary" aria-label="Profile summary">
+            <span class="avatar avatar-xl" id="profileAvatar">—</span>
+            <h3 id="profileName">Loading…</h3>
+            <p class="profile-email" id="profileEmail">—</p>
+            <span class="badge badge-neutral" id="profileVerification">Checking status…</span>
+            <div class="profile-meta">
+              <div class="profile-meta-row"><span>Member since</span><strong id="profileCreated">—</strong></div>
+              <div class="profile-meta-row"><span>Last updated</span><strong id="profileUpdated">—</strong></div>
+              <div class="profile-meta-row"><span>Currency</span><strong id="profileCurrency">—</strong></div>
+              <div class="profile-meta-row"><span>Account ID</span><strong id="profileUid">—</strong></div>
+            </div>
+            <button class="btn btn-outline btn-sm" type="button" id="resendVerificationButton" style="margin-top: 16px" hidden>
+              <i data-lucide="mail" class="icon"></i> Resend verification email
+            </button>
+          </aside>
+
+          <div class="profile-stack">
+            <section class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Personal information</h3>
+                  <p class="card-subtitle">This name appears across your dashboard.</p>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="form-message" data-form-message hidden></div>
+                <form id="profileForm" novalidate>
+                  <div class="form-grid">
+                    <div class="form-field span-2">
+                      <label for="profileFullName">Full name *</label>
+                      <input class="form-control" type="text" id="profileFullName" name="fullName" maxlength="80" autocomplete="name" required />
+                      <span class="form-error" hidden></span>
+                    </div>
+                    <div class="form-field span-2">
+                      <label for="profileEmailInput">Email address</label>
+                      <input class="form-control" type="email" id="profileEmailInput" name="email" readonly />
+                      <span class="form-hint">Email changes are handled through account security. Contact support if you need to update it.</span>
+                    </div>
+                  </div>
+                </form>
+              </div>
+              <div class="modal-footer" style="border-top: 1px solid var(--border)">
+                <button class="btn btn-ghost" type="reset" form="profileForm">Reset</button>
+                <button class="btn btn-primary" type="submit" form="profileForm" id="saveProfileButton">
+                  <i data-lucide="check" class="icon"></i> Save changes
+                </button>
+              </div>
+            </section>
+
+            <section class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Quick links</h3>
+                  <p class="card-subtitle">Jump to the areas you use most.</p>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="profile-meta" style="margin-top: 0; border-top: 0; padding-top: 0">
+                  <a class="settings-row" href="expenses.html">
+                    <span class="settings-row-text"><strong>Expenses</strong><p>Review and manage every transaction.</p></span>
+                    <i data-lucide="arrow-right" class="icon"></i>
+                  </a>
+                  <a class="settings-row" href="categories.html">
+                    <span class="settings-row-text"><strong>Categories</strong><p>Organise spending with custom categories.</p></span>
+                    <i data-lucide="arrow-right" class="icon"></i>
+                  </a>
+                  <a class="settings-row" href="budgets.html">
+                    <span class="settings-row-text"><strong>Budgets</strong><p>Set monthly limits and track utilisation.</p></span>
+                    <i data-lucide="arrow-right" class="icon"></i>
+                  </a>
+                  <a class="settings-row" href="savings.html">
+                    <span class="settings-row-text"><strong>Savings goals</strong><p>Track progress towards your targets.</p></span>
+                    <i data-lucide="arrow-right" class="icon"></i>
+                  </a>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </main>
+      <footer class="app-footer" id="app-footer"></footer>
+    </div>
+  </div>
+  <script type="module" src="/src/app.js"></script>
+</body>
+</html>

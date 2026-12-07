@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard | Expense Tracker</title>
+  <meta name="description" content="Your personal finance dashboard with spending totals, budgets, savings goals and interactive charts." />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="/src/styles/variables.css" />
+  <link rel="stylesheet" href="/src/styles/global.css" />
+  <link rel="stylesheet" href="/src/styles/components.css" />
+  <link rel="stylesheet" href="/src/styles/dashboard.css" />
+  <link rel="stylesheet" href="/src/styles/responsive.css" />
+  <link rel="stylesheet" href="/src/styles/themes.css" />
+  <script>
+    (function () {
+      try {
+        var theme = localStorage.getItem("expense-tracker-theme") || "system";
+        var dark = theme === "dark" || (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+        document.documentElement.style.colorScheme = dark ? "dark" : "light";
+      } catch (error) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="/src/styles/fintech.css" />
+</head>
+<body class="app-body finance-home">
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation"></aside>
+    <div class="app-main">
+      <header class="topbar" id="topbar"></header>
+      <main class="page-content">
+        
+
+        <section class="stats-grid" id="statsGrid" aria-label="Financial summary">
+          <div class="skeleton-card"><span class="skeleton skeleton-circle"></span><span class="skeleton skeleton-line w-60"></span><span class="skeleton skeleton-line w-40"></span></div>
+          <div class="skeleton-card"><span class="skeleton skeleton-circle"></span><span class="skeleton skeleton-line w-60"></span><span class="skeleton skeleton-line w-40"></span></div>
+          <div class="skeleton-card"><span class="skeleton skeleton-circle"></span><span class="skeleton skeleton-line w-60"></span><span class="skeleton skeleton-line w-40"></span></div>
+          <div class="skeleton-card"><span class="skeleton skeleton-circle"></span><span class="skeleton skeleton-line w-60"></span><span class="skeleton skeleton-line w-40"></span></div>
+        </section>
+
+        <section class="card flow-strip">
+          <div>Monthly income <strong id="monthIncome">Loading...</strong></div>
+          <div>Income minus expenses <strong id="monthFlow">Loading...</strong></div>
+          <a class="btn btn-outline btn-sm" href="money.html">Manage money</a>
+        </section>
+        <div class="dashboard-grid">
+          <section class="card chart-card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Spending trend</h3>
+                <p class="card-subtitle">Total expenses across the last six months</p>
+              </div>
+              <a class="link-arrow" href="reports.html">Details <i data-lucide="arrow-right" class="icon icon-sm"></i></a>
+            </div>
+            <div class="card-body">
+              <div class="chart-container">
+                <canvas id="spendingTrendChart" role="img" aria-label="Line chart of monthly spending for the last six months"></canvas>
+                <div class="chart-empty" id="trendEmpty" hidden>
+                  <i data-lucide="chart-column" class="icon"></i>
+                  <span>No spending recorded yet</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card chart-card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Spending by category</h3>
+                <p class="card-subtitle">Where this month's money went</p>
+              </div>
+              <a class="link-arrow" href="expenses.html">View <i data-lucide="arrow-right" class="icon icon-sm"></i></a>
+            </div>
+            <div class="card-body">
+              <div class="chart-container chart-container-sm"><strong id="donutTotal"></strong>
+                <canvas id="categoryChart" role="img" aria-label="Doughnut chart of this month's expenses by category"></canvas>
+                <div class="chart-empty" id="categoryEmpty" hidden>
+                  <i data-lucide="chart-pie" class="icon"></i>
+                  <span>Add an expense to see category insights</span>
+                </div>
+              </div>
+              <div class="chart-legend" id="categoryLegend"></div>
+            </div>
+          </section>
+        </div>
+
+        <div class="dashboard-grid equal activity-grid">
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Recent expenses</h3>
+                <p class="card-subtitle">Your latest recorded expenses</p>
+              </div>
+              <a class="link-arrow" href="expenses.html">View all <i data-lucide="arrow-right" class="icon icon-sm"></i></a>
+            </div>
+            <div class="card-body" id="recentList">
+              <div class="skeleton skeleton-line w-80 mb-2"></div>
+              <div class="skeleton skeleton-line w-60 mb-2"></div>
+              <div class="skeleton skeleton-line w-80"></div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Budget alerts</h3>
+                <p class="card-subtitle">Categories nearing or over their limit</p>
+              </div>
+              <a class="link-arrow" href="budgets.html">Manage <i data-lucide="arrow-right" class="icon icon-sm"></i></a>
+            </div>
+            <div class="card-body" id="budgetAlerts">
+              <div class="skeleton skeleton-line w-80 mb-2"></div>
+              <div class="skeleton skeleton-line w-60"></div>
+            </div>
+          </section>
+        </div>
+
+        <div class="dashboard-grid equal">
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Monthly summary</h3>
+                <p class="card-subtitle">How this month compares with last month</p>
+              </div>
+              <a class="link-arrow" href="reports.html">Reports <i data-lucide="arrow-right" class="icon icon-sm"></i></a>
+            </div>
+            <div class="card-body" id="monthlySummary">
+              <div class="skeleton skeleton-line w-80 mb-2"></div>
+              <div class="skeleton skeleton-line w-60 mb-2"></div>
+              <div class="skeleton skeleton-line w-80"></div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Active savings goals</h3><p id="savedTotal" class="card-subtitle"></p>
+                <p class="card-subtitle">Progress towards your financial targets</p>
+              </div>
+              <a class="link-arrow" href="savings.html">All goals <i data-lucide="arrow-right" class="icon icon-sm"></i></a>
+            </div>
+            <div class="card-body" id="goalsList">
+              <div class="skeleton skeleton-line w-60 mb-2"></div>
+              <div class="skeleton skeleton-line w-80"></div>
+            </div>
+          </section>
+        </div>
+      </main>
+      <footer class="app-footer" id="app-footer"></footer>
+    </div>
+  </div>
+  <script type="module" src="/src/app.js"></script>
+</body>
+</html>

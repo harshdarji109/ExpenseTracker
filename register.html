@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create account | Expense Tracker</title>
+  <meta name="description" content="Create your free Expense Tracker account to track spending, budgets and savings goals." />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="/src/styles/variables.css" />
+  <link rel="stylesheet" href="/src/styles/global.css" />
+  <link rel="stylesheet" href="/src/styles/components.css" />
+  <link rel="stylesheet" href="/src/styles/auth.css" />
+  <link rel="stylesheet" href="/src/styles/responsive.css" />
+  <link rel="stylesheet" href="/src/styles/themes.css" />
+  <script>
+    (function () {
+      try {
+        var theme = localStorage.getItem("expense-tracker-theme") || "system";
+        var dark = theme === "dark" || (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+        document.documentElement.style.colorScheme = dark ? "dark" : "light";
+      } catch (error) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="/src/styles/fintech.css" />
+</head>
+<body class="auth-body">
+  <div class="auth-layout">
+    <aside class="auth-brand">
+      <a class="brand" href="index.html" aria-label="Expense Tracker home">
+        <span class="brand-mark"><i data-lucide="receipt-indian-rupee" class="icon"></i></span>
+        <span class="brand-text"><strong>Expense</strong><span>Tracker</span></span>
+      </a>
+      <div class="auth-brand-main">
+        <h1>Start building a <span>healthier money habit.</span></h1>
+        <p class="auth-brand-copy">
+          Join Expense Tracker and get a complete personal finance dashboard. Record expenses, plan budgets and grow your savings.
+        </p>
+        <div class="auth-feature-list">
+          <div class="auth-feature">
+            <span class="auth-feature-icon"><i data-lucide="tags" class="icon"></i></span>
+            <span><strong>Ready-made categories</strong><span>Ten useful defaults created for every new account.</span></span>
+          </div>
+          <div class="auth-feature">
+            <span class="auth-feature-icon"><i data-lucide="piggy-bank" class="icon"></i></span>
+            <span><strong>Goals that motivate</strong><span>Track contributions and celebrate milestones.</span></span>
+          </div>
+          <div class="auth-feature">
+            <span class="auth-feature-icon"><i data-lucide="download" class="icon"></i></span>
+            <span><strong>Your data stays portable</strong><span>Export your records as CSV whenever you need.</span></span>
+          </div>
+        </div>
+      </div>
+      <div class="auth-quote">
+        <p>“Small amounts saved consistently become the foundation of financial freedom.”</p>
+        <div class="auth-quote-author">
+          <span class="auth-quote-avatar">ET</span>
+          <span><strong>Expense Tracker</strong><span>Personal finance, simplified</span></span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="auth-panel">
+      <div class="auth-top-actions">
+        <a class="icon-btn" href="index.html" aria-label="Back to home page"><i data-lucide="house" class="icon"></i></a>
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle dark mode"><i data-lucide="moon" class="icon"></i></button>
+      </div>
+      <div class="auth-card">
+        <div class="auth-mobile-brand">
+          <a class="brand" href="index.html" aria-label="Expense Tracker home">
+            <span class="brand-mark"><i data-lucide="receipt-indian-rupee" class="icon"></i></span>
+            <span class="brand-text"><strong>Expense</strong><span>Tracker</span></span>
+          </a>
+        </div>
+        <a class="auth-back" href="index.html"><i data-lucide="arrow-left" class="icon"></i> Back to home</a>
+        <div class="auth-header">
+          <span class="auth-kicker"><i data-lucide="user-plus" class="icon icon-sm"></i> Get started free</span>
+          <h2>Create your account</h2>
+          <p>It takes less than a minute. Your default categories and profile will be set up automatically.</p>
+        </div>
+        <div class="form-message" data-form-message hidden></div>
+        <form class="auth-form" id="registerForm" novalidate>
+          <button type="button" class="btn btn-outline btn-block" data-google disabled>
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.76h3.57c2.09-1.92 3.27-4.75 3.27-8.09Z"/>
+              <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.76c-.98.66-2.23 1.05-3.71 1.05-2.86 0-5.29-1.93-6.16-4.53H2.15v2.84A11 11 0 0 0 12 23Z"/>
+              <path fill="#FBBC05" d="M5.84 14.1a6.6 6.6 0 0 1 0-4.2V7.06H2.15a11 11 0 0 0 0 9.88Z"/>
+              <path fill="#EA4335" d="M12 5.37c1.62 0 3.07.56 4.21 1.65l3.15-3.15A10.57 10.57 0 0 0 12 1a11 11 0 0 0-9.85 6.06L5.84 9.9C6.71 7.3 9.14 5.37 12 5.37Z"/>
+            </svg>
+            Continue with Google
+          </button>
+          <div class="auth-divider">or use email</div>
+          <div class="form-field">
+            <label for="fullName">Full name</label>
+            <div class="input-group">
+              <span class="input-prefix"><i data-lucide="user-round" class="icon"></i></span>
+              <input class="form-control" type="text" id="fullName" name="fullName" autocomplete="name" placeholder="Your full name" required maxlength="80" />
+            </div>
+            <span class="form-error" hidden></span>
+          </div>
+          <div class="form-field">
+            <label for="registerEmail">Email address</label>
+            <div class="input-group">
+              <span class="input-prefix"><i data-lucide="mail" class="icon"></i></span>
+              <input class="form-control" type="email" id="registerEmail" name="email" autocomplete="email" placeholder="you@example.com" required />
+            </div>
+            <span class="form-error" hidden></span>
+          </div>
+          <div class="form-field">
+            <label for="registerPassword">Password</label>
+            <div class="password-field">
+              <input class="form-control" type="password" id="registerPassword" name="password" autocomplete="new-password" placeholder="Create a strong password" required minlength="8" />
+              <button class="password-toggle" type="button" data-password-toggle="registerPassword" aria-label="Show password"><i data-lucide="eye" class="icon"></i></button>
+            </div>
+            <div class="password-strength" id="passwordStrength" aria-hidden="true">
+              <span></span><span></span><span></span><span></span>
+            </div>
+            <span class="password-hint">At least 8 characters with letters and numbers.</span>
+            <span class="form-error" hidden></span>
+          </div>
+          <div class="form-field">
+            <label for="confirmPassword">Confirm password</label>
+            <div class="password-field">
+              <input class="form-control" type="password" id="confirmPassword" name="confirmPassword" autocomplete="new-password" placeholder="Re-enter your password" required />
+              <button class="password-toggle" type="button" data-password-toggle="confirmPassword" aria-label="Show password"><i data-lucide="eye" class="icon"></i></button>
+            </div>
+            <span class="form-error" hidden></span>
+          </div>
+          <button class="btn btn-primary btn-block auth-submit" type="submit" id="registerSubmit">Create free account</button>
+          <p class="password-hint text-center">A verification email will be sent to confirm your address.</p>
+        </form>
+        <p class="auth-switch">Already have an account? <a href="login.html">Sign in</a></p>
+        <div class="auth-footer-note"><i data-lucide="shield-check" class="icon"></i> Passwords are handled securely by Firebase</div>
+      </div>
+    </main>
+  </div>
+  <script type="module" src="/src/pages/register.js"></script>
+</body>
+</html>

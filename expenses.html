@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Expenses | Expense Tracker</title>
+  <meta name="description" content="Search, filter, sort and export every expense in your Expense Tracker account." />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="/src/styles/variables.css" />
+  <link rel="stylesheet" href="/src/styles/global.css" />
+  <link rel="stylesheet" href="/src/styles/components.css" />
+  <link rel="stylesheet" href="/src/styles/dashboard.css" />
+  <link rel="stylesheet" href="/src/styles/responsive.css" />
+  <link rel="stylesheet" href="/src/styles/themes.css" />
+  <script>
+    (function () {
+      try {
+        var theme = localStorage.getItem("expense-tracker-theme") || "system";
+        var dark = theme === "dark" || (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+        document.documentElement.style.colorScheme = dark ? "dark" : "light";
+      } catch (error) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="/src/styles/fintech.css" />
+</head>
+<body class="app-body">
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation"></aside>
+    <div class="app-main">
+      <header class="topbar" id="topbar"></header>
+      <main class="page-content">
+        <section class="page-header">
+          <div>
+            <span class="eyebrow"><i data-lucide="receipt-text" class="icon icon-sm"></i> Transactions</span>
+            <h2 class="page-heading">Your expenses</h2>
+            <p class="page-subheading">Search, filter and manage every expense stored in your account.</p>
+          </div>
+          <div class="page-actions">
+            <button class="btn btn-outline" type="button" id="exportButton">
+              <i data-lucide="download" class="icon"></i> Export CSV
+            </button>
+            <a class="btn btn-primary" href="expense-form.html"><i data-lucide="plus" class="icon"></i> Add expense</a>
+          </div>
+        </section>
+
+        <section class="card filter-card">
+          <form class="filter-grid" id="filtersForm" novalidate>
+            <div class="form-field search-field">
+              <label for="searchInput">Search</label>
+              <div class="search-control">
+                <i data-lucide="search" class="icon"></i>
+                <input class="form-control" type="search" id="searchInput" name="search" placeholder="Search title or notes…" autocomplete="off" />
+              </div>
+            </div>
+            <div class="form-field">
+              <label for="categoryFilter">Category</label>
+              <select class="form-control" id="categoryFilter" name="categoryId">
+                <option value="">All categories</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="paymentFilter">Payment method</label>
+              <select class="form-control" id="paymentFilter" name="paymentMethod">
+                <option value="">All methods</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="fromDate">From date</label>
+              <input class="form-control" type="date" id="fromDate" name="startDate" />
+            </div>
+            <div class="form-field">
+              <label for="toDate">To date</label>
+              <input class="form-control" type="date" id="toDate" name="endDate" />
+            </div>
+            <div class="form-field">
+              <label for="sortFilter">Sort by</label>
+              <select class="form-control" id="sortFilter" name="sort">
+                <option value="date-desc">Newest first</option>
+                <option value="date-asc">Oldest first</option>
+                <option value="amount-desc">Amount: high to low</option>
+                <option value="amount-asc">Amount: low to high</option>
+              </select>
+            </div>
+            <div class="filter-actions">
+              <button class="btn btn-primary" type="submit"><i data-lucide="filter" class="icon"></i> Apply</button>
+              <button class="btn btn-ghost" type="button" id="resetFilters"><i data-lucide="rotate-ccw" class="icon"></i> Reset</button>
+            </div>
+          </form>
+        </section>
+
+        <div class="toolbar-row">
+          <span class="table-footer-meta" id="pageMeta">Loading expenses…</span>
+          <span class="search-notice" id="searchNotice" hidden>
+            <i data-lucide="info" class="icon"></i> Search scans the latest 500 matching records.
+          </span>
+        </div>
+
+        <section class="card">
+          <div class="table-wrap">
+            <table class="data-table responsive-table">
+              <thead>
+                <tr>
+                  <th scope="col">Expense</th>
+                  <th scope="col">Category</th>
+                  <th scope="col">Date</th>
+                  <th scope="col">Payment</th>
+                  <th scope="col">Amount</th>
+                  <th scope="col"><span class="sr-only">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody id="expensesTableBody">
+                <tr class="skeleton-row">
+                  <td><span class="skeleton skeleton-line"></span></td>
+                  <td><span class="skeleton skeleton-line"></span></td>
+                  <td><span class="skeleton skeleton-line"></span></td>
+                  <td><span class="skeleton skeleton-line"></span></td>
+                  <td><span class="skeleton skeleton-line"></span></td>
+                  <td><span class="skeleton skeleton-line"></span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-footer">
+            <span class="table-footer-meta" id="paginationMeta"></span>
+            <div class="pagination">
+              <button class="page-btn" type="button" id="prevPage" aria-label="Previous page"><i data-lucide="chevron-left" class="icon"></i></button>
+              <span class="page-btn is-active" id="pageIndicator" aria-current="page">1</span>
+              <button class="page-btn" type="button" id="nextPage" aria-label="Next page"><i data-lucide="chevron-right" class="icon"></i></button>
+            </div>
+          </div>
+        </section>
+      </main>
+      <footer class="app-footer" id="app-footer"></footer>
+    </div>
+  </div>
+  <script type="module" src="/src/app.js"></script>
+</body>
+</html>

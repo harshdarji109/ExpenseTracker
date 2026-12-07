@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Savings goals | Expense Tracker</title>
+  <meta name="description" content="Create savings goals, record contributions and track your progress towards financial targets." />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="/src/styles/variables.css" />
+  <link rel="stylesheet" href="/src/styles/global.css" />
+  <link rel="stylesheet" href="/src/styles/components.css" />
+  <link rel="stylesheet" href="/src/styles/dashboard.css" />
+  <link rel="stylesheet" href="/src/styles/responsive.css" />
+  <link rel="stylesheet" href="/src/styles/themes.css" />
+  <script>
+    (function () {
+      try {
+        var theme = localStorage.getItem("expense-tracker-theme") || "system";
+        var dark = theme === "dark" || (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+        document.documentElement.style.colorScheme = dark ? "dark" : "light";
+      } catch (error) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="/src/styles/fintech.css" />
+</head>
+<body class="app-body">
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation"></aside>
+    <div class="app-main">
+      <header class="topbar" id="topbar"></header>
+      <main class="page-content">
+        <section class="page-header">
+          <div>
+            <span class="eyebrow"><i data-lucide="piggy-bank" class="icon icon-sm"></i> Savings</span>
+            <h2 class="page-heading">Savings goals</h2>
+            <p class="page-subheading">Turn intentions into targets, then track every contribution.</p>
+          </div>
+          <div class="page-actions">
+            <button class="btn btn-primary" type="button" id="addGoalButton">
+              <i data-lucide="plus" class="icon"></i> New goal
+            </button>
+          </div>
+        </section>
+
+        <section class="summary-strip" aria-label="Savings summary">
+          <div class="summary-item">
+            <span class="summary-item-icon"><i data-lucide="target" class="icon"></i></span>
+            <span class="summary-item-text"><span class="summary-item-label">Total target</span><span class="summary-item-value" id="savingsTarget">—</span></span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-item-icon"><i data-lucide="piggy-bank" class="icon"></i></span>
+            <span class="summary-item-text"><span class="summary-item-label">Total saved</span><span class="summary-item-value" id="savingsSaved">—</span></span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-item-icon"><i data-lucide="hand-coins" class="icon"></i></span>
+            <span class="summary-item-text"><span class="summary-item-label">Still to save</span><span class="summary-item-value" id="savingsRemaining">—</span></span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-item-icon"><i data-lucide="circle-check" class="icon"></i></span>
+            <span class="summary-item-text"><span class="summary-item-label">Goals completed</span><span class="summary-item-value" id="savingsCompleted">—</span></span>
+          </div>
+        </section>
+
+        <div class="toolbar-row">
+          <div>
+            <h3 class="card-title" style="font-size: 16px">Your goals</h3>
+            <p class="card-subtitle">Open a goal to add, edit or remove contributions.</p>
+          </div>
+          <div class="form-field" style="min-width: 170px">
+            <label for="goalStatusFilter" class="sr-only">Filter goals</label>
+            <select class="form-control" id="goalStatusFilter">
+              <option value="all">All goals</option>
+              <option value="active">In progress</option>
+              <option value="completed">Completed</option>
+              <option value="overdue">Overdue</option>
+            </select>
+          </div>
+        </div>
+
+        <section class="goal-grid" id="goalGrid" aria-live="polite">
+          <div class="skeleton-card"><span class="skeleton skeleton-circle"></span><span class="skeleton skeleton-line w-60"></span><span class="skeleton skeleton-line w-40"></span></div>
+          <div class="skeleton-card"><span class="skeleton skeleton-circle"></span><span class="skeleton skeleton-line w-60"></span><span class="skeleton skeleton-line w-40"></span></div>
+        </section>
+      </main>
+      <footer class="app-footer" id="app-footer"></footer>
+    </div>
+  </div>
+  <script type="module" src="/src/app.js"></script>
+</body>
+</html>

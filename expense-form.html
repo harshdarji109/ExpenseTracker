@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Add expense | Expense Tracker</title>
+  <meta name="description" content="Record a new expense with amount, category, date, payment method and notes." />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="/src/styles/variables.css" />
+  <link rel="stylesheet" href="/src/styles/global.css" />
+  <link rel="stylesheet" href="/src/styles/components.css" />
+  <link rel="stylesheet" href="/src/styles/dashboard.css" />
+  <link rel="stylesheet" href="/src/styles/responsive.css" />
+  <link rel="stylesheet" href="/src/styles/themes.css" />
+  <script>
+    (function () {
+      try {
+        var theme = localStorage.getItem("expense-tracker-theme") || "system";
+        var dark = theme === "dark" || (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+        document.documentElement.style.colorScheme = dark ? "dark" : "light";
+      } catch (error) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="/src/styles/fintech.css" />
+</head>
+<body class="app-body">
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation"></aside>
+    <div class="app-main">
+      <header class="topbar" id="topbar"></header>
+      <main class="page-content">
+        <section class="page-header">
+          <div>
+            <span class="eyebrow"><i data-lucide="receipt-text" class="icon icon-sm"></i> Transactions</span>
+            <h2 class="page-heading" id="formHeading">Add expense</h2>
+            <p class="page-subheading" id="formSubheading">Record a purchase and keep your budget up to date.</p>
+          </div>
+          <div class="page-actions">
+            <a class="btn btn-ghost" href="expenses.html"><i data-lucide="arrow-left" class="icon"></i> Back to expenses</a>
+          </div>
+        </section>
+
+        <div class="form-layout">
+          <section class="card form-card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Expense details</h3>
+                <p class="card-subtitle">All fields marked with * are required.</p>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="form-message" data-form-message hidden></div>
+              <form id="expenseForm" class="form-grid" novalidate>
+                <div class="form-field span-2">
+                  <label for="expenseTitle">Title *</label>
+                  <div class="input-group">
+                    <span class="input-prefix"><i data-lucide="pencil" class="icon"></i></span>
+                    <input class="form-control" type="text" id="expenseTitle" name="title" placeholder="e.g. Groceries at the supermarket" maxlength="120" required />
+                  </div>
+                  <span class="form-error" hidden></span>
+                </div>
+
+                <div class="form-field">
+                  <label for="expenseAmount">Amount *</label>
+                  <div class="input-group">
+                    <span class="input-prefix" id="currencyPrefix">₹</span>
+                    <input class="form-control" type="text" id="expenseAmount" name="amount" inputmode="decimal" placeholder="0.00" autocomplete="off" required />
+                  </div>
+                  <span class="form-error" hidden></span>
+                </div>
+
+                <div class="form-field">
+                  <label for="expenseDate">Date *</label>
+                  <input class="form-control" type="date" id="expenseDate" name="expenseDate" required />
+                  <div class="date-quick">
+                    <button type="button" data-date-offset="0">Today</button>
+                    <button type="button" data-date-offset="-1">Yesterday</button>
+                    <button type="button" data-date-offset="-2">2 days ago</button>
+                  </div>
+                  <span class="form-error" hidden></span>
+                </div>
+
+                <div class="form-field">
+                  <label for="expenseCategory">Category *</label>
+                  <select class="form-control" id="expenseCategory" name="categoryId" required>
+                    <option value="">Select a category</option>
+                  </select>
+                  <span class="form-error" hidden></span>
+                </div>
+
+                <div class="form-field">
+                  <label for="expenseWallet">Wallet</label>
+                  <select class="form-control" id="expenseWallet" name="walletId"><option value="">Unassigned</option></select>
+                </div>
+                <div class="form-field">
+                  <label for="expensePayment">Payment method *</label>
+                  <select class="form-control" id="expensePayment" name="paymentMethod" required></select>
+                  <span class="form-error" hidden></span>
+                </div>
+
+                <div class="form-field span-2">
+                  <label for="expenseDescription">Description <span class="optional">(optional)</span></label>
+                  <textarea class="form-control" id="expenseDescription" name="description" rows="4" maxlength="500" placeholder="Add any details or notes about this expense…"></textarea>
+                  <div class="progress-meta">
+                    <span>Notes help you remember context later.</span>
+                    <span id="descriptionCount">0 / 500</span>
+                  </div>
+                  <span class="form-error" hidden></span>
+                </div>
+
+                <div class="form-field span-2">
+                  <div class="amount-preview">
+                    <span>Amount that will be saved</span>
+                    <strong id="amountPreview">₹0</strong>
+                  </div>
+                </div>
+
+                <div class="form-actions span-2">
+                  <a class="btn btn-ghost" href="expenses.html">Cancel</a>
+                  <button class="btn btn-primary" type="submit" id="saveExpenseButton">
+                    <i data-lucide="save" class="icon"></i> Save expense
+                  </button>
+                </div>
+              </form>
+            </div>
+          </section>
+
+          <aside class="card tips-card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Quick tips</h3>
+                <p class="card-subtitle">Better records, better decisions.</p>
+              </div>
+            </div>
+            <div class="card-body">
+              <ul class="tips-list">
+                <li><i data-lucide="tags" class="icon"></i><span>Pick the category that best describes the expense so reports stay accurate.</span></li>
+                <li><i data-lucide="calendar-days" class="icon"></i><span>Use the actual purchase date, not the date you remembered to log it.</span></li>
+                <li><i data-lucide="wallet" class="icon"></i><span>Budgets use these categories. Log consistently to keep budget alerts meaningful.</span></li>
+                <li><i data-lucide="credit-card" class="icon"></i><span>Record the payment method to see how you spend across cash, UPI and cards.</span></li>
+                <li><i data-lucide="shield-check" class="icon"></i><span>Amounts are stored as integer paise, so totals never suffer from rounding drift.</span></li>
+              </ul>
+            </div>
+          </aside>
+        </div>
+      </main>
+      <footer class="app-footer" id="app-footer"></footer>
+    </div>
+  </div>
+  <script type="module" src="/src/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Categories | Expense Tracker</title>
+  <meta name="description" content="Create, edit, archive and organize the expense categories used across your budgets and reports." />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="/src/styles/variables.css" />
+  <link rel="stylesheet" href="/src/styles/global.css" />
+  <link rel="stylesheet" href="/src/styles/components.css" />
+  <link rel="stylesheet" href="/src/styles/dashboard.css" />
+  <link rel="stylesheet" href="/src/styles/responsive.css" />
+  <link rel="stylesheet" href="/src/styles/themes.css" />
+  <script>
+    (function () {
+      try {
+        var theme = localStorage.getItem("expense-tracker-theme") || "system";
+        var dark = theme === "dark" || (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+        document.documentElement.style.colorScheme = dark ? "dark" : "light";
+      } catch (error) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="/src/styles/fintech.css" />
+</head>
+<body class="app-body">
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation"></aside>
+    <div class="app-main">
+      <header class="topbar" id="topbar"></header>
+      <main class="page-content">
+        <section class="page-header">
+          <div>
+            <span class="eyebrow"><i data-lucide="tags" class="icon icon-sm"></i> Organization</span>
+            <h2 class="page-heading">Categories</h2>
+            <p class="page-subheading">Organize spending with icons and colors. Archive categories you no longer use.</p>
+          </div>
+          <div class="page-actions">
+            <button class="btn btn-primary" type="button" id="addCategoryButton">
+              <i data-lucide="plus" class="icon"></i> Add category
+            </button>
+          </div>
+        </section>
+
+        <section class="summary-strip" id="categorySummary" aria-label="Category summary">
+          <div class="summary-item">
+            <span class="summary-item-icon"><i data-lucide="tags" class="icon"></i></span>
+            <span class="summary-item-text"><span class="summary-item-label">Total categories</span><span class="summary-item-value" id="totalCount">—</span></span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-item-icon"><i data-lucide="circle-check" class="icon"></i></span>
+            <span class="summary-item-text"><span class="summary-item-label">Active</span><span class="summary-item-value" id="activeCount">—</span></span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-item-icon"><i data-lucide="archive" class="icon"></i></span>
+            <span class="summary-item-text"><span class="summary-item-label">Archived</span><span class="summary-item-value" id="archivedCount">—</span></span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-item-icon"><i data-lucide="receipt-text" class="icon"></i></span>
+            <span class="summary-item-text"><span class="summary-item-label">Expenses categorized</span><span class="summary-item-value" id="usageCount">—</span></span>
+          </div>
+        </section>
+
+        <section class="card filter-card">
+          <div class="filter-grid" style="grid-template-columns: minmax(220px, 1.6fr) minmax(140px, 1fr) auto">
+            <div class="form-field search-field">
+              <label for="categorySearch">Search categories</label>
+              <div class="search-control">
+                <i data-lucide="search" class="icon"></i>
+                <input class="form-control" type="search" id="categorySearch" placeholder="Search by name…" autocomplete="off" />
+              </div>
+            </div>
+            <div class="form-field">
+              <label for="categoryStatusFilter">Status</label>
+              <select class="form-control" id="categoryStatusFilter">
+                <option value="all">All categories</option>
+                <option value="active">Active only</option>
+                <option value="archived">Archived only</option>
+              </select>
+            </div>
+            <div class="filter-actions">
+              <button class="btn btn-ghost" type="button" id="clearCategoryFilters">
+                <i data-lucide="rotate-ccw" class="icon"></i> Clear
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section id="categoryGrid" class="category-grid" aria-live="polite">
+          <div class="skeleton-card"><span class="skeleton skeleton-circle"></span><span class="skeleton skeleton-line w-60"></span><span class="skeleton skeleton-line w-40"></span></div>
+          <div class="skeleton-card"><span class="skeleton skeleton-circle"></span><span class="skeleton skeleton-line w-60"></span><span class="skeleton skeleton-line w-40"></span></div>
+          <div class="skeleton-card"><span class="skeleton skeleton-circle"></span><span class="skeleton skeleton-line w-60"></span><span class="skeleton skeleton-line w-40"></span></div>
+        </section>
+      </main>
+      <footer class="app-footer" id="app-footer"></footer>
+    </div>
+  </div>
+  <script type="module" src="/src/app.js"></script>
+</body>
+</html>
