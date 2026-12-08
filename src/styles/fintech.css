@@ -328,3 +328,56 @@ body .skeleton {animation:none;background:var(--skeleton-from)}
   .renewal-row .plan-state {justify-self:end}
   .renewal-row time {font-size:13px}
 }
+
+/* Phone layouts: keep these rules independent of the order of page styles. */
+@media (max-width:760px) {
+  .app-body :is(.profile-grid,.settings-grid,.report-charts,.report-tables,.insight-grid,.report-filters,.settings-grid .form-grid,.profile-grid .form-grid,.goal-detail-summary) {
+    grid-template-columns:minmax(0,1fr);
+  }
+  .app-body .settings-card.span-2,.app-body .report-filters .form-field,
+  .app-body .filter-grid .search-field {grid-column:1/-1}
+  .app-body .filter-grid:has(#categorySearch) {grid-template-columns:minmax(0,1fr)!important}
+  .app-body :is(.app-main,.page-content,.profile-stack,.card,.card-body,.settings-row-text,.form-field,.chart-container,.chart-legend,.topbar-titles,.recent-info) {min-width:0}
+  .app-body :is(.settings-row,.budget-hero-top) {flex-direction:column;align-items:stretch}
+  .app-body :is(.settings-row-text,.settings-actions,.report-filters .btn,.settings-grid .btn,.profile-grid .modal-footer .btn) {width:100%}
+  .app-body :is(.settings-row-text,.profile-meta-row strong,.profile-email,.profile-summary h3,.insight-row strong,.recent-amount,.report-note span,.legend-entry,.progress-meta span) {overflow-wrap:anywhere;white-space:normal}
+  .app-body .profile-meta-row>span {flex-shrink:0}
+  .app-body .page-content .btn {max-width:100%;white-space:normal;height:auto;min-height:40px;line-height:1.4}
+  .app-body .page-content .form-control {min-width:0;max-width:100%;box-sizing:border-box}
+  .app-body .report-filters .form-field:has(:disabled:is(#reportMonth,#reportYear)) {display:none}
+  .app-body .report-filters {margin-bottom:14px}
+  .app-body .report-charts .chart-container {width:100%;height:240px}
+  .app-body .report-charts .chart-legend {max-height:none;overflow:visible}
+  .app-body .insight-row {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:12px}
+  .app-body .insight-row strong {text-align:right}
+  .app-body .progress-meta {flex-wrap:wrap;gap:6px}
+  .app-body .budget-hero {padding:16px}
+  .app-body .budget-hero .hero-actions {display:grid;grid-template-columns:40px minmax(0,1fr) 40px;gap:8px;width:100%;min-width:0}
+  .app-body .budget-hero .hero-actions .btn {grid-column:1/-1;width:100%}
+  .app-body #budgetMonth {width:100%!important;padding-inline:6px}
+  .app-body .budget-hero-values {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .app-body .budget-value-block {padding:10px}
+  .app-body .budget-value-number {font-size:17px}
+  .app-body :is(#suggestionList,.chart-legend) .recent-info {display:grid;gap:3px}
+  .app-body :is(#suggestionList,.chart-legend) :is(.recent-title,.recent-meta) {display:block;white-space:normal;overflow-wrap:anywhere;overflow:visible}
+  .app-body #suggestionList .recent-item {display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start}
+  .app-body #suggestionList .btn {grid-column:2;justify-self:start}
+  .app-body .chart-legend .recent-amount {max-width:42%;text-align:right}
+  .app-body .phone-links {grid-template-columns:repeat(5,minmax(0,1fr));box-sizing:border-box;width:100%}
+  .app-body .phone-links a {min-width:0;padding-inline:0}
+  .app-body .app-footer {flex-wrap:wrap;gap:10px}
+}
+@media (max-width:420px) {
+  .app-body .budget-hero-values {grid-template-columns:minmax(0,1fr)}
+  .app-body .budget-value-block {display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between}
+  .app-body .budget-value-number {margin:0}
+  .app-body .budget-hero .hero-actions {grid-template-columns:1fr 1fr}
+  .app-body #budgetMonth {grid-row:1;grid-column:1/-1}
+  .app-body .budget-hero .hero-actions .icon-btn {width:100%}
+  .app-body .profile-meta-row:has(#profileUid) {flex-direction:column;align-items:start;gap:4px}
+  .app-body #profileUid {text-align:left}
+}
+@media (max-width:760px) {
+  .app-body .chart-container canvas {display:block;max-width:100%;min-width:0}
+  .app-body .chart-container canvas[hidden] {display:none!important}
+}
