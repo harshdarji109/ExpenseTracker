@@ -41,7 +41,7 @@ function baseOptions(theme, currency = "INR") {
   return {
     responsive: true,
     maintainAspectRatio: false,
-    animation: { duration: 520, easing: "easeOutQuart" },
+    animation: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? false : { duration: 200, easing: "easeOutQuad" },
     interaction: { mode: "nearest", intersect: false },
     plugins: {
       legend: {
@@ -82,11 +82,11 @@ function baseOptions(theme, currency = "INR") {
     scales: {
       x: {
         grid: { color: theme.grid, drawBorder: false },
-        ticks: { color: theme.text, font: { size: 11 } }
+        ticks: { color: theme.text, font: { size: 12, family: "Consolas, monospace" } }
       },
       y: {
         grid: { color: theme.grid, drawBorder: false },
-        ticks: { color: theme.text, font: { size: 11 } }
+        ticks: { color: theme.text, font: { size: 12, family: "Consolas, monospace" } }
       }
     }
   };

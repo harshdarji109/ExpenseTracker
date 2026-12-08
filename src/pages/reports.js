@@ -1,3 +1,4 @@
+import { spendingOutlook } from "../utils/outlook.js";
 import { destroyAllCharts } from "../utils/charts.js";
 
 import { getExpensesInRange } from "../services/expense.service.js";
@@ -40,7 +41,7 @@ export function mount({ initProtectedPage, byId, signal }) {
   const exportButton = byId("exportReportButton");
   const tbody = byId("topExpensesBody");
 
-  const PAYMENT_COLORS = ["#10B981", "#3B82F6", "#F59E0B", "#EF4444", "#8B5CF6", "#64748B"];
+  const PAYMENT_COLORS = ["#91bb34","#64786f","#b89b72","#8896a6","#b9c1b1","#8e817a"];
 
   const state = {
     user: null,
@@ -166,8 +167,8 @@ export function mount({ initProtectedPage, byId, signal }) {
         datasets: [{
           label: "Spending",
           data: rupeesSeries(rows.map((row) => row.totalPaise)),
-          backgroundColor: "rgba(16, 185, 129, 0.72)",
-          hoverBackgroundColor: "#10B981",
+          backgroundColor: "#94ae6a",
+          hoverBackgroundColor: "#638128",
           borderRadius: 7,
           maxBarThickness: 44
         }]
@@ -327,7 +328,45 @@ export function mount({ initProtectedPage, byId, signal }) {
       + (state.truncated ? ` · showing the first ${formatNumber(EXPORT_SCAN_LIMIT)} transactions` : "");
   }
 
+  function renderInsights() {
+    const panel = byId("reportInsights");
+    panel.hidden = false;
+    const rows = buildTrendRows();
+    const now = new Date();
+    const current = new Date(now.getFullYear(), now.getMonth(), 1);
+    if (state.truncated || state.periodStart > current) {
+      panel.textContent = state.truncated ? "Insights paused because the report reached its transaction limit." : "Select a current or past period for insights.";
+      return;
+    }
+    const { complete, latest, previous, change, forecast } = spendingOutlook(rows, now);
+    const label = date => date.toLocaleDateString("en-IN", { month:"short", year:"numeric" });
+    const next = latest && new Date(latest.date.getFullYear(), latest.date.getMonth()+1, 1);
+    const groups = groupExpensesByCategory(state.periodExpenses, state.categories);
+    const top = groups[0];
+    const comparison = change === null ? "Record expenses in two consecutive completed months to compare them."
+      : label(latest.date) + (change === 0 ? " matched " : " was " + money(Math.abs(change)) + (change > 0 ? " above " : " below ")) + label(previous.date) + ".";
+    const visible = rows.filter(row => row.date <= current);
+    const open = panel.querySelector("details")?.open;
+    panel.innerHTML = `
+      <div class="outlook-grid">
+        <div><h3>Leading category</h3><strong>${top ? escapeHtml(top.name) : "No expenses"}</strong>
+        <p>${top ? money(top.totalPaise) + " (" + top.percent + "%) in " + escapeHtml(state.label) : "No category totals for this period."}</p></div>
+        <div><h3>Last two full months</h3><strong>${change === null ? "Awaiting history" : change === 0 ? "Unchanged" : change > 0 ? "Spending rose" : "Spending fell"}</strong><p>${comparison}</p></div>
+        <div><h3>${next ? label(next) + " forecast" : "Spending forecast"}</h3><strong>${forecast === null ? "Awaiting history" : money(forecast)}</strong>
+        <p>${forecast === null ? "Needs spending in each of the last three full months shown." : "Estimated from average monthly spending, " + label(complete.at(-3).date) + " to " + label(latest.date) + "."}</p></div>
+      </div>
+      <details ${open ? "open" : ""}><summary>Monthly comparison</summary>
+      <div class="outlook-scroll"><table><thead><tr><th>Month</th><th>Expenses</th><th>Spent</th><th>Change</th></tr></thead>
+      <tbody>${visible.map((row,i) => {
+        const prior = visible[i-1];
+        const partial = +row.date === +current;
+        const diff = !partial && prior?.count && row.count ? row.totalPaise - prior.totalPaise : null;
+        return `<tr><th scope="row">${label(row.date)}${partial ? " (open)" : ""}</th><td>${row.count}</td><td>${money(row.totalPaise)}</td><td>${diff === null ? "&mdash;" : (diff > 0 ? "+" : "") + money(diff)}</td></tr>`;
+      }).join("")}</tbody></table></div></details>`;
+  }
+
   function renderAll() {
+    renderInsights();
     renderNote();
     renderSummary();
     renderTrendChart();

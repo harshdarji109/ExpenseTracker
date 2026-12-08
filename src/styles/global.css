@@ -24,7 +24,7 @@ body {
 
 h1, h2, h3, h4, h5, h6 {
   margin: 0;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.25;
   letter-spacing: -0.02em;
   color: var(--text-primary);
@@ -154,7 +154,7 @@ hr {
 .text-sm { font-size: 13px; }
 .text-xs { font-size: 12px; }
 .font-semibold { font-weight: 600; }
-.font-bold { font-weight: 700; }
+.font-bold { font-weight: 600; }
 .nowrap { white-space: nowrap; }
 .w-full { width: 100%; }
 .mt-1 { margin-top: 8px; }
@@ -218,9 +218,9 @@ hr {
   align-items: center;
   gap: 8px;
   font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--primary-dark);
 }
 

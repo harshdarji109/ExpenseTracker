@@ -23,7 +23,18 @@ const pages = [
 ];
 
 export default defineConfig({
-  plugins: [navigation],
+  plugins: [navigation, {
+    name: "installable-app",
+    apply: "build",
+    transformIndexHtml(html) {
+      return html.replace(/<meta name="theme-color"[^>]*>/g, "").replace("</head>", `
+        <meta name="theme-color" content="#151714">
+        <link rel="manifest" href="/manifest.webmanifest">
+        <link rel="apple-touch-icon" href="/ledger-192.png">
+        <script defer src="/install.js"></script>
+      </head>`);
+    }
+  }],
   build: {
     outDir: "dist",
     emptyOutDir: true,

@@ -22,7 +22,7 @@
 }
 
 [data-theme="dark"] .brand-mark {
-  box-shadow: 0 8px 24px -10px rgba(16, 185, 129, 0.7);
+  box-shadow: none;
 }
 
 [data-theme="dark"] .btn-primary {

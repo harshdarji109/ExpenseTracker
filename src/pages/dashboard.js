@@ -26,6 +26,7 @@ export function mount({ initProtectedPage, byId, signal }) {
     goals: [],
     overview: null,
     currentRange: null,
+    trendMonths: 6,
     monthlyTotals: []
   };
 
@@ -48,8 +49,7 @@ export function mount({ initProtectedPage, byId, signal }) {
   function renderGreeting() {
     const el = document.querySelector(".topbar-titles p");
     if (!el) return;
-    const name = state.profile?.fullName || state.user?.displayName || "there";
-    el.textContent = "Welcome back, " + name.split(" ")[0] + ".";
+    el.textContent = "Monthly overview";
   }
 
   function renderStats() {
@@ -66,6 +66,7 @@ export function mount({ initProtectedPage, byId, signal }) {
       byId("monthIncome").textContent = money(value);
       byId("monthFlow").textContent = money(value - summary.totalPaise);
     }).catch(() => {
+      if (signal.aborted) return;
       byId("monthIncome").textContent = "Unavailable";
       byId("monthFlow").textContent = "Unavailable";
     });
@@ -82,7 +83,9 @@ export function mount({ initProtectedPage, byId, signal }) {
     const allocated = state.overview?.effectiveAllocated || 0;
     const remaining = allocated ? allocated - summary.totalPaise : null;
 
-    const deltaMeta = delta === null
+    const today = new Date();
+    const daysLeft = new Date(today.getFullYear(), today.getMonth()+1, 0).getDate() - today.getDate() + 1;
+    const deltaMeta = delta === 0 ? "Same as last month" : delta === null
       ? `<span class="text-muted">No spending last month</span>`
       : `<span class="${delta > 0 ? "text-danger" : "text-success"}">
           <i data-lucide="${delta > 0 ? "trending-up" : "trending-down"}" class="icon icon-sm"></i>
@@ -93,7 +96,7 @@ export function mount({ initProtectedPage, byId, signal }) {
       <article class="stat-card">
         <div class="stat-top">
           <span class="stat-label">Total spent</span>
-          <span class="stat-icon is-warning"><i data-lucide="receipt-text" class="icon"></i></span>
+
         </div>
         <div class="stat-value">${money(summary.totalPaise)}</div>
         <div class="stat-meta">${summary.count} transaction${summary.count === 1 ? "" : "s"} ${deltaMeta}</div>
@@ -101,19 +104,19 @@ export function mount({ initProtectedPage, byId, signal }) {
       <article class="stat-card">
         <div class="stat-top">
           <span class="stat-label">Monthly budget</span>
-          <span class="stat-icon is-info"><i data-lucide="wallet" class="icon"></i></span>
+
         </div>
         <div class="stat-value">${allocated ? money(allocated) : "Not set"}</div>
         <div class="stat-meta">
           ${allocated
-            ? `<progress max="100" value="${Math.min(100, overview.utilization)}"></progress><span>${overview.utilization}%</span>`
+            ? `<span>${overview.utilization}% of budget used</span><span class="budget-track" aria-hidden="true"><i style="width:${Math.min(100,Math.max(0,overview.utilization))}%"></i></span>`
             : `<a class="link-arrow" href="budgets.html">Set your first budget</a>`}
         </div>
       </article>
       <article class="stat-card">
         <div class="stat-top">
-          <span class="stat-label">Remaining</span>
-          <span class="stat-icon is-neutral"><i data-lucide="piggy-bank" class="icon"></i></span>
+          <span class="stat-label">${remaining < 0 ? "Over budget" : "Remaining"}</span>
+
         </div>
         <div class="stat-value ${remaining !== null && remaining < 0 ? "text-danger" : ""}">
           ${remaining === null ? "&mdash;" : money(Math.abs(remaining))}
@@ -122,23 +125,18 @@ export function mount({ initProtectedPage, byId, signal }) {
           ${remaining === null
             ? "Create a budget to track this"
             : remaining < 0
-              ? `<span class="text-danger"><i data-lucide="triangle-alert" class="icon icon-sm"></i> Over budget by ${money(Math.abs(remaining))}</span>`
-              : `<span class="text-success"><i data-lucide="circle-check" class="icon icon-sm"></i> Left for this month</span>`}
+              ? `<span class="text-danger"><i data-lucide="triangle-alert" class="icon icon-sm"></i> Monthly limit exceeded</span>`
+              : `<span class="text-success"><i data-lucide="circle-check" class="icon icon-sm"></i> ${money(Math.floor(remaining / daysLeft))}/day including today</span>`}
         </div>
       </article>
 
     `;
     byId("savedTotal").textContent = money(savings.totalSavedPaise) + " saved across " + savings.totalGoals + " goals";
-    const points = state.monthlyTotals.map(m => m.totalPaise);
-    const peak = Math.max(1, ...points);
-    const line = points.map((v,i) => (i * 20) + "," + (32 - v * 28 / peak)).join(" ");
-    container.firstElementChild.querySelector(".stat-icon").outerHTML =
-      '<svg class="mini-trend" viewBox="0 0 100 36" aria-hidden="true"><polyline fill="none" stroke="currentColor" stroke-width="2" points="' + line + '"/></svg>';
     refreshIcons(container);
   }
 
   function drawCharts() {
-    const monthly = state.monthlyTotals;
+    const monthly = state.monthlyTotals.slice(-state.trendMonths);
     const hasTrend = monthly.some((item) => item.totalPaise > 0);
     const trendCanvas = byId("spendingTrendChart");
     const trendEmpty = byId("trendEmpty");
@@ -157,11 +155,11 @@ export function mount({ initProtectedPage, byId, signal }) {
               borderColor: getComputedStyle(document.body).getPropertyValue("--text-primary").trim(),
               backgroundColor: ({chart}) => {
                 const gradient = chart.ctx.createLinearGradient(0,0,0,chart.height || 240);
-                gradient.addColorStop(0,"rgba(185,242,48,.65)");
-                gradient.addColorStop(1,"rgba(185,242,48,0)");
+                gradient.addColorStop(0,"rgba(159,193,76,.32)");
+                gradient.addColorStop(1,"rgba(159,193,76,0)");
                 return gradient;
               },
-              pointBackgroundColor: "#fff", pointRadius: 4,
+              pointBackgroundColor: getComputedStyle(document.body).getPropertyValue("--card-bg").trim(), pointRadius: 4,
               fill: true, tension: .32, borderWidth: 2
             }]
           },
@@ -178,8 +176,8 @@ export function mount({ initProtectedPage, byId, signal }) {
       return date && date >= state.currentRange.start && date < state.currentRange.end;
     });
     const groups = groupExpensesByCategory(currentExpenses, state.categories);
-    const palette = ["#aceb27","#b99afa","#ff897c","#939cad","#65cecc","#ffc568"];
-    const colors = groups.map((g,i) => palette[i] || g.color || "gray");
+    const palette = ["#91bb34","#64786f","#b89b72","#8896a6","#b9c1b1","#8e817a"];
+    const colors = groups.map((group, i) => palette[i] || group.color || "#979994");
     byId("donutTotal").textContent = groups.length ? money(groups.reduce((sum,g) => sum + g.totalPaise,0)) : "";
     const hasCategory = groups.length > 0;
     const categoryCanvas = byId("categoryChart");
@@ -444,6 +442,14 @@ export function mount({ initProtectedPage, byId, signal }) {
     state.currency = session.profile?.currency || "INR";
 
     signal.addEventListener("abort", destroyAllCharts);
+    const ranges = byId("spendingTrendChart").closest(".chart-card").querySelectorAll("[data-months]");
+    for (const button of ranges) {
+      button.addEventListener("click", () => {
+        state.trendMonths = Number(button.dataset.months);
+        for (const option of ranges) option.setAttribute("aria-pressed", String(option === button));
+        if (state.monthlyTotals.length) drawCharts();
+      }, { signal });
+    }
     const offTheme = themeRefreshHandler(() => {
       if (state.overview) drawCharts();
     });

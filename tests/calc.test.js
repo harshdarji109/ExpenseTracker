@@ -308,3 +308,22 @@ test("scheduled entries catch up once, include today and skip paused dates", () 
 test("login can return to the selected Money tab", () => {
   assert.equal(getRedirectTarget("?next=money.html%3Ftab%3Dwallets"), "money.html?tab=wallets");
 });
+
+import { spendingOutlook } from "../src/utils/outlook.js";
+const historyRows = [100,200,150,900,1200].map((totalPaise,i) => ({
+  date:new Date(2026,9+i,1), count:1, totalPaise
+}));
+test("forecast excludes current and future months across year boundary", () => {
+  const result = spendingOutlook(historyRows,new Date(2027,0,12));
+  assert.equal(result.forecast,150);
+  assert.equal(result.change,-50);
+});
+test("missing month suppresses forecast and comparison", () => {
+  const result = spendingOutlook(historyRows.map((r,i)=>i===1?{...r,count:0,totalPaise:0}:r),new Date(2027,0,1));
+  assert.equal(result.forecast,null);
+  assert.equal(result.change,null);
+});
+test("short history never projects a total", () => {
+  assert.equal(spendingOutlook([],new Date()).forecast,null);
+  assert.equal(spendingOutlook(historyRows.slice(0,2),new Date(2027,0,1)).forecast,null);
+});

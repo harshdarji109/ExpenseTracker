@@ -5,7 +5,7 @@ export function renderFooter() {
   if (!container) return;
   container.innerHTML = `
     <div class="app-footer-inner">
-      <span>© <span data-current-year></span> ${APP_NAME}. Built with Firebase &amp; Chart.js.</span>
+      <span>&copy; <span data-current-year></span> ${APP_NAME}</span>
       <span class="app-footer-links">
         <a href="reports.html">Reports</a>
         <a href="settings.html">Settings</a>

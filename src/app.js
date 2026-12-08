@@ -1,3 +1,4 @@
+import { refreshIcons } from "./utils/icons.js";
 import { initProtectedPage } from "./utils/auth-guard.js";
 import { watchAuth } from "./services/auth.service.js";
 import { clearReads } from "./utils/read-cache.js";
@@ -18,9 +19,20 @@ function route(url) {
 }
 
 function activate(page) {
+  if (!document.querySelector(".phone-links")) {
+    const nav = document.createElement("nav");
+    nav.className = "phone-links";
+    nav.setAttribute("aria-label", "Quick navigation");
+    nav.innerHTML = [
+      ["dashboard","layout-dashboard","Home"], ["expenses","receipt-text","Expenses"],
+      ["expense-form","plus","Add"], ["money","landmark","Money"], ["reports","file-bar-chart","Reports"]
+    ].map(([path,icon,label]) => `<a href="${path}.html"><i class="icon" data-lucide="${icon}"></i>${label}</a>`).join("");
+    document.body.append(nav);
+    refreshIcons(nav);
+  }
   const active = page === "expense-form" ? "expenses" : page;
-  for (const link of document.querySelectorAll(".sidebar-nav a")) {
-    const selected = link.pathname === "/" + active + ".html";
+  for (const link of document.querySelectorAll(".sidebar-nav a, .phone-links a")) {
+    const selected = link.pathname === "/" + (link.closest(".phone-links") ? page : active) + ".html";
     link.classList.toggle("is-active", selected);
     if (selected) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");

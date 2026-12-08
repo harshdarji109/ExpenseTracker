@@ -61,105 +61,29 @@
     <section class="landing-hero">
       <div class="landing-hero-inner">
         <div class="hero-content">
-          <span class="hero-badge">
-            <span class="badge-pill">New</span>
-            A calmer way to manage money
-          </span>
-          <h1 class="hero-title">
-            Every rupee,<br />
-            <span class="accent">beautifully tracked.</span>
-          </h1>
-          <p class="hero-sub">
-            Record daily expenses, set monthly budgets and watch your savings goals grow.
-            Expense Tracker turns scattered spending into a clear, visual picture of your finances.
-          </p>
+          <h1 class="hero-title">Where did your money go this month?</h1>
+          <p class="hero-sub">Record income and expenses across your wallets. Check what is left in your budget before your next purchase.</p>
           <div class="hero-cta">
-            <a class="btn btn-primary btn-lg" href="register.html">
-              Start tracking free
-              <i data-lucide="arrow-right" class="icon"></i>
-            </a>
-            <a class="btn btn-outline btn-lg" href="login.html">Sign in to your dashboard</a>
-          </div>
-          <div class="hero-proof">
-            <span class="hero-proof-item"><i data-lucide="shield-check" class="icon"></i> Secure Firebase authentication</span>
-            <span class="hero-proof-item"><i data-lucide="zap" class="icon"></i> Real-time cloud sync</span>
-            <span class="hero-proof-item"><i data-lucide="chart-pie" class="icon"></i> Interactive charts</span>
+            <a class="btn btn-primary btn-lg" href="register.html">Create account <i class="icon" data-lucide="arrow-right"></i></a>
+            <a class="btn btn-outline btn-lg" href="login.html">Sign in</a>
           </div>
         </div>
-
-        <div class="hero-preview" aria-hidden="true">
-          <div class="preview-shell">
-            <div class="preview-topbar">
-              <span class="preview-dots"><span></span><span></span><span></span></span>
-              <span class="preview-url">expense-tracker.app/dashboard</span>
-            </div>
-            <div class="preview-body">
-              <aside class="preview-sidebar">
-                <div class="preview-logo">
-                  <span class="preview-logo-mark"></span>
-                  <span class="preview-logo-lines"><span></span><span></span></span>
-                </div>
-                <div class="preview-nav is-active"><span></span><i></i></div>
-                <div class="preview-nav"><span></span><i></i></div>
-                <div class="preview-nav"><span></span><i></i></div>
-                <div class="preview-nav"><span></span><i></i></div>
-                <div class="preview-nav"><span></span><i></i></div>
-                <div class="preview-nav"><span></span><i></i></div>
-              </aside>
-              <div class="preview-main">
-                <div class="preview-head">
-                  <span class="preview-head-lines"><span></span><span></span></span>
-                  <span class="preview-avatar"></span>
-                </div>
-                <div class="preview-stats">
-                  <div class="preview-stat"><span></span><strong>₹18,240</strong><em>This month</em></div>
-                  <div class="preview-stat"><span></span><strong>₹31,000</strong><em>Budget</em></div>
-                  <div class="preview-stat"><span></span><strong>₹64,500</strong><em>Saved</em></div>
-                </div>
-                <div class="preview-chart-row">
-                  <div class="preview-chart-card">
-                    <div class="preview-chart-title"><span>Monthly spending</span><span>6 months</span></div>
-                    <div class="preview-bars">
-                      <span style="height: 38%"></span>
-                      <span style="height: 62%"></span>
-                      <span style="height: 46%"></span>
-                      <span style="height: 78%"></span>
-                      <span style="height: 54%"></span>
-                      <span class="is-active" style="height: 88%"></span>
-                    </div>
-                  </div>
-                  <div class="preview-chart-card">
-                    <div class="preview-chart-title"><span>By category</span></div>
-                    <div class="preview-donut-wrap">
-                      <div class="preview-donut"></div>
-                    </div>
-                  </div>
-                </div>
-                <div class="preview-list">
-                  <div class="preview-list-row"><span class="preview-list-icon"></span><span></span><strong>₹1,850</strong></div>
-                  <div class="preview-list-row"><span class="preview-list-icon"></span><span></span><strong>₹640</strong></div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="preview-float preview-float-1">
-            <span class="float-icon"><i data-lucide="circle-check" class="icon"></i></span>
-            <span>Budget on track<small>72% of monthly budget used</small></span>
-          </div>
-          <div class="preview-float preview-float-2">
-            <span class="float-icon"><i data-lucide="target" class="icon"></i></span>
-            <span>Goal milestone<small>Emergency fund at 68%</small></span>
-          </div>
-        </div>
+        <section class="sample-book" aria-label="Interactive example budget">
+          <header><span>Example budget</span><span id="sampleDate"></span></header>
+          <div class="sample-figure"><div>Spent<strong id="sampleSpent"></strong></div><div>Budget<strong id="sampleBudget"></strong></div></div>
+          <div id="sampleChart" role="group" aria-label="Select a month to see its spending"></div>
+          <dl id="sampleItems"></dl>
+          <div class="receipt-total" aria-live="polite"><span>Remaining</span><strong id="sampleLeft"></strong></div>
+        </section>
       </div>
     </section>
 
     <section class="landing-section tinted" id="features">
       <div class="landing-section-inner">
         <div class="section-head">
-          <span class="section-kicker"><i data-lucide="sparkles" class="icon icon-sm"></i> Everything in one place</span>
-          <h2>Built for the way you actually spend</h2>
-          <p>No spreadsheets, no clutter. Just the tools you need to understand your money and make better decisions.</p>
+
+          <h2>Your spending, budgets and savings</h2>
+          <p>Follow an expense from the day you record it to your monthly report.</p>
         </div>
         <div class="features-grid">
           <article class="feature-card">
@@ -189,8 +113,8 @@
           </article>
           <article class="feature-card">
             <span class="feature-icon is-teal"><i data-lucide="shield-check" class="icon"></i></span>
-            <h3>Secure by design</h3>
-            <p>Firebase Authentication and strict Firestore rules keep your financial data private to your account.</p>
+            <h3>Account access</h3>
+            <p>Sign in with Google or use your email and password to access your records.</p>
           </article>
         </div>
       </div>
@@ -199,9 +123,9 @@
     <section class="landing-section" id="how-it-works">
       <div class="landing-section-inner">
         <div class="section-head">
-          <span class="section-kicker"><i data-lucide="zap" class="icon icon-sm"></i> Simple by design</span>
-          <h2>Up and running in three steps</h2>
-          <p>Create an account and your personal finance dashboard is ready. No setup, no complicated onboarding.</p>
+
+          <h2>Your first month</h2>
+          <p>Start with one expense. Add a budget when you know your monthly limit.</p>
         </div>
         <div class="steps-grid">
           <article class="step-card">
@@ -216,7 +140,7 @@
           </article>
           <article class="step-card">
             <span class="step-num">3</span>
-            <h3>See the bigger picture</h3>
+            <h3>Review the month</h3>
             <p>Your dashboard updates instantly with totals, trends and charts — everything calculated from your real records.</p>
           </article>
         </div>
@@ -228,14 +152,14 @@
         <div class="benefits-grid">
           <div>
             <div class="section-head left">
-              <span class="section-kicker"><i data-lucide="trending-up" class="icon icon-sm"></i> Why Expense Tracker</span>
-              <h2>Less guessing, more clarity</h2>
-              <p>Small spending decisions add up. Expense Tracker helps you see the pattern before it becomes a problem.</p>
+
+              <h2>What changed since last month?</h2>
+              <p>Compare monthly totals, check category limits and review your savings contributions.</p>
             </div>
             <ul class="benefit-list">
               <li class="benefit-item">
                 <span class="benefit-check"><i data-lucide="check" class="icon"></i></span>
-                <span><strong>Know exactly where you stand</strong><span>Live totals for this month, last month, budgets and savings.</span></span>
+                <span><strong>Know exactly where you stand</strong><span>Totals for this month, last month, budgets and savings.</span></span>
               </li>
               <li class="benefit-item">
                 <span class="benefit-check"><i data-lucide="check" class="icon"></i></span>
@@ -255,7 +179,7 @@
             <div class="benefit-visual-card">
               <span class="benefit-visual-icon"><i data-lucide="chart-column" class="icon"></i></span>
               <strong>Monthly trends</strong>
-              <p>Compare month-wise spending with a clear bar chart.</p>
+              <p>Compare six months of spending.</p>
             </div>
             <div class="benefit-visual-card">
               <span class="benefit-visual-icon"><i data-lucide="target" class="icon"></i></span>
@@ -279,22 +203,10 @@
 
     <section class="stats-band">
       <div class="stats-band-grid">
-        <div>
-          <div class="stats-band-number">₹<span>0</span></div>
-          <div class="stats-band-label">Cost to get started on the Spark plan</div>
-        </div>
-        <div>
-          <div class="stats-band-number"><span>10</span>+</div>
-          <div class="stats-band-label">Default categories, fully customizable</div>
-        </div>
-        <div>
-          <div class="stats-band-number"><span>4</span> types</div>
-          <div class="stats-band-label">Of interactive financial charts</div>
-        </div>
-        <div>
-          <div class="stats-band-number"><span>100</span>%</div>
-          <div class="stats-band-label">Calculated from your real Firestore records</div>
-        </div>
+        <div><div class="stats-band-number">6 months</div><div class="stats-band-label">Spending history in the dashboard</div></div>
+        <div><div class="stats-band-number">80%</div><div class="stats-band-label">First budget warning</div></div>
+        <div><div class="stats-band-number">100%</div><div class="stats-band-label">Budget limit reached</div></div>
+        <div><div class="stats-band-number">CSV</div><div class="stats-band-label">Download filtered expenses</div></div>
       </div>
     </section>
 
@@ -302,8 +214,8 @@
       <div class="cta-band">
         <div class="cta-band-inner">
           <div>
-            <h2>Your finances deserve a clearer view.</h2>
-            <p>Create your free account and add your first expense in under a minute. Your dashboard will do the rest.</p>
+            <h2>Record your first expense</h2>
+            <p>Enter the amount, choose a category and see it in your monthly total.</p>
           </div>
           <div class="cta-actions">
             <a class="btn btn-primary btn-lg" href="register.html">Create free account</a>
@@ -322,7 +234,7 @@
             <span class="brand-mark"><i data-lucide="receipt-indian-rupee" class="icon"></i></span>
             <span class="brand-text"><strong>Expense</strong><span>Tracker</span></span>
           </a>
-          <p>A personal finance dashboard built with vanilla JavaScript, Firebase and Chart.js. Track spending, budget better and save with purpose.</p>
+          <p>A personal ledger for income, expenses and savings.</p>
         </div>
         <div class="footer-col">
           <h4>Product</h4>
