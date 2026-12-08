@@ -1,3 +1,5 @@
+import { rememberCurrency } from "../utils/display-currency.js";
+import { loadRates, rateNote } from "../utils/rates.js";
 import { googleOnly } from "../services/auth.service.js";
 
 import {
@@ -36,6 +38,11 @@ export function mount({ initProtectedPage, byId, signal }) {
     profile: null
   };
 
+  async function previewRate() {
+    const code = currencySelect.value;
+    await loadRates(code);
+    if (!signal.aborted && currencySelect.value === code) byId("rateNote").textContent = rateNote(code);
+  }
   function populateCurrencyOptions() {
     currencySelect.innerHTML = CURRENCIES
       .map((currency) => `<option value="${currency.code}">${currency.label}</option>`)
@@ -46,6 +53,7 @@ export function mount({ initProtectedPage, byId, signal }) {
     const currency = state.profile?.currency || "INR";
     const theme = state.profile?.theme || getStoredTheme() || "system";
     currencySelect.value = CURRENCIES.some((item) => item.code === currency) ? currency : "INR";
+    void previewRate();
     themeSelect.value = ["light", "dark", "system"].includes(theme) ? theme : "system";
   }
 
@@ -86,6 +94,7 @@ export function mount({ initProtectedPage, byId, signal }) {
     try {
       buttonLoading(button, true, "Saving…");
       await saveUserPreferences(state.user.uid, { currency, theme });
+      rememberCurrency(state.user, currency);
       state.profile.currency = currency;
       state.profile.theme = theme;
       setTheme(theme);
@@ -286,6 +295,7 @@ export function mount({ initProtectedPage, byId, signal }) {
         setFormMessage(passwordForm, "");
       });
     });
+    currencySelect.addEventListener("change", previewRate);
     currencySelect.addEventListener("change", () => applyFieldError(preferencesForm, "currency", ""));
     themeSelect.addEventListener("change", () => applyFieldError(preferencesForm, "theme", ""));
     byId("settingsResendVerification").addEventListener("click", handleResendVerification);

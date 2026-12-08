@@ -199,7 +199,7 @@ export function mount({ initProtectedPage, byId, signal, navigate }) {
 
     state.user = session.user;
     state.currency = session.profile?.currency || "INR";
-    currencyPrefix.textContent = currencySymbol(state.currency);
+    currencyPrefix.textContent = currencySymbol("INR");
 
     const walletLoad = wallets(state.user.uid).then(list => {
       for (const item of list) if (!item.archived) form.elements.walletId.add(new Option(item.title, item.id));

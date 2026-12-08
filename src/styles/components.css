@@ -85,7 +85,7 @@
   font-weight: 600;
 }
 
-.sidebar-close {
+.icon-btn.sidebar-close {
   display: none;
   color: var(--sidebar-text);
 }
@@ -268,7 +268,7 @@
   gap: 10px;
 }
 
-.menu-btn {
+.icon-btn.menu-btn {
   display: none;
 }
 
@@ -704,6 +704,10 @@
 }
 
 .summary-item-text {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-wrap: anywhere;
   min-width: 0;
 }
 
@@ -1002,8 +1006,8 @@ input[type="month"].form-control {
   pointer-events: none;
 }
 
-.search-control .form-control {
-  padding-left: 37px;
+.search-control input.form-control {
+  padding-left: 41px;
 }
 
 .checkbox-field {

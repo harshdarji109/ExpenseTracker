@@ -25,3 +25,27 @@ export function dueDates(schedule, today, maximum) {
   }
   return { dates, nextDate, pending: schedule.active && nextDate <= today };
 }
+
+export function resumeDate(schedule, today) {
+  let date = schedule.nextDate;
+  while (date < today) {
+    date = advanceDue(date, schedule.frequency, schedule.anchor);
+  }
+  return date;
+}
+export function resumeSchedule(item, today, restart = null) {
+  if (restart === null) return { active: true, nextDate: resumeDate(item, today) };
+  const date = parseDateInput(restart);
+  if (!date || toDateInputValue(date) !== restart) throw Error("Invalid restart date");
+  return { active: true, nextDate: restart, anchor: date.getDate() };
+}
+
+export function firstBilling(start, frequency, next, today, recorded, trial) {
+  const day = parseDateInput(start).getDate();
+  const suggested = advanceDue(start, frequency, day);
+  return {
+    suggested,
+    anchor: !next || next === suggested ? day : parseDateInput(next).getDate(),
+    recordFirst: !trial && !recorded && start <= today
+  };
+}

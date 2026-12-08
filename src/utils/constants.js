@@ -14,11 +14,11 @@ export const PAYMENT_METHOD_LABELS = Object.fromEntries(
 );
 
 export const CURRENCIES = [
-  { code: "INR", label: "Indian Rupee (₹)", locale: "en-IN" },
-  { code: "USD", label: "US Dollar ($)", locale: "en-US" },
-  { code: "EUR", label: "Euro (€)", locale: "de-DE" },
-  { code: "GBP", label: "British Pound (£)", locale: "en-GB" },
-  { code: "AED", label: "UAE Dirham (د.إ)", locale: "en-AE" }
+  { code: "INR", label: "Indian Rupee (INR)", locale: "en-IN" },
+  { code: "USD", label: "US Dollar (USD)", locale: "en-US" },
+  { code: "EUR", label: "Euro (EUR)", locale: "de-DE" },
+  { code: "GBP", label: "British Pound (GBP)", locale: "en-GB" },
+  { code: "AED", label: "UAE Dirham (AED)", locale: "en-AE" }
 ];
 
 export const DEFAULT_CURRENCY = "INR";

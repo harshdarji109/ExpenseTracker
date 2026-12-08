@@ -12,6 +12,7 @@ const pages = [
   "forgot-password",
   "dashboard",
   "money",
+  "subscriptions",
   "expenses",
   "expense-form",
   "categories",

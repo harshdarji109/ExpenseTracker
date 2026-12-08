@@ -1,4 +1,5 @@
-import { collection, doc, getDocs, getAggregateFromServer, sum, query, where,
+import { toast } from "../components/toast.js";
+import { writeBatch, collection, doc, getDocs, getAggregateFromServer, sum, query, where,
   orderBy, setDoc, updateDoc, deleteDoc, runTransaction, serverTimestamp } from "firebase/firestore";
 import { db } from "../config/firebase.js";
 import { cachedRead, mutation, clearReads } from "../utils/read-cache.js";
@@ -21,6 +22,21 @@ export const walletBalance = cachedRead(async (uid, id, opening) => {
   const [income, expenses] = await Promise.all(["income", "expenses"].map(name =>
     total(query(col(uid, name), where("walletId", "==", id)))));
   return balance(opening, income, expenses);
+});
+
+export const createSubscription = mutation(async (uid, data, recordFirst) => {
+  const ref = doc(col(uid, "recurring"));
+  const batch = writeBatch(db);
+  batch.set(ref, data);
+  if (recordFirst && !data.trial) {
+    const {title, amountPaise, walletId, categoryId, paymentMethod, startDate} = data;
+    batch.set(doc(col(uid,"expenses"), ref.id + "_" + startDate), {
+      title, amountPaise, walletId, categoryId, paymentMethod,
+      expenseDate: parseDateInput(startDate), description: "Recurring expense",
+      createdAt: serverTimestamp(), updatedAt: serverTimestamp()
+    });
+  }
+  await batch.commit();
 });
 
 export const saveRecord = mutation(async (uid, name, id, data) => {
@@ -66,7 +82,13 @@ export const processDue = cachedRead(async (uid, today) => {
     if (!item.data().active) continue;
     if (!remaining) return true;
     const count = await post(uid, item.ref, today, remaining);
-    if (count) clearReads();
+    if (count) {
+      clearReads();
+      const rule = item.data();
+      if (rule.reminderDays >= 0 && dueDates(rule, today, count).dates.includes(today)) {
+        toast.success(rule.title + " renewal recorded today.");
+      }
+    }
     remaining -= count;
   }
   if (remaining) return false;

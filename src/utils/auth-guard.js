@@ -1,3 +1,4 @@
+import { loadRates, rate, rateNote } from "./rates.js";
 import { checkSchedule } from "../services/ledger.service.js";
 import { rememberCurrency, recentCurrency } from "./display-currency.js";
 import { getCurrentUser, getRedirectTarget, resendVerificationEmail } from "../services/auth.service.js";
@@ -115,6 +116,17 @@ export async function initProtectedPage({ signal, active = "", title = "Dashboar
   }
 
   if (signal.aborted) return null;
+  const requested = profile.currency || "INR";
+  if (!["settings","profile","categories"].includes(active) && requested !== "INR") {
+    await loadRates(requested);
+    if (signal.aborted) return null;
+    if (!rate(requested)) profile = { ...profile, currency: "INR" };
+    const note = document.createElement("p");
+    note.className = "card-subtitle";
+    note.style.marginBottom = "16px";
+    note.textContent = rateNote(requested) + " Entries and CSV exports use INR.";
+    document.querySelector("main").prepend(note);
+  }
   renderSidebar({ active, profile, user });
   if (!shellReady) {
     renderTopbar({ title, subtitle, profile, user });

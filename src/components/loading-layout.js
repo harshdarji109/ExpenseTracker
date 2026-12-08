@@ -13,6 +13,7 @@ const rows = card((`<div class="loading-row"><span class="skeleton skeleton-circ
 export function loadingLayout(page) {
   const layouts = {
     dashboard: grid(3, bar(35) + bar(65, 26) + bar(48)) + charts + rows,
+    subscriptions: filters + rows,
     money: filters + rows,
     expenses: filters + rows,
     categories: stats + filters + tiles,

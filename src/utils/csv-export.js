@@ -47,7 +47,7 @@ export function expensesToCsv(expenses, categoryNames = {}) {
   const headers = [
     "Expense ID",
     "Title",
-    "Amount",
+    "Amount (INR)",
     "Category",
     "Date",
     "ISO Date",

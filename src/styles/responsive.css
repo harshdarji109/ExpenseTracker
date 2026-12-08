@@ -35,7 +35,7 @@
     overflow: hidden;
   }
 
-  .sidebar-close {
+  .icon-btn.sidebar-close {
     display: inline-grid;
     color: var(--sidebar-text);
   }
@@ -44,7 +44,7 @@
     margin-left: 0;
   }
 
-  .menu-btn {
+  .icon-btn.menu-btn {
     display: inline-grid;
   }
 

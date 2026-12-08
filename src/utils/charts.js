@@ -1,3 +1,4 @@
+import { rate } from "./rates.js";
 import Chart from "chart.js/auto";
 import { onThemeChange } from "./theme.js";
 
@@ -108,6 +109,13 @@ export function upsertChart(chartId, config) {
   const canvas = document.getElementById(chartId);
   if (!canvas) return null;
   const theme = chartTheme();
+  const factor = rate(config.currency || "INR");
+  if (!factor) config.currency = "INR";
+  else if (factor !== 1) {
+    config.data = { ...config.data, datasets: config.data.datasets.map(series => ({
+      ...series, data: series.data.map(value => value * factor)
+    })) };
+  }
   const options = mergeDeep(baseOptions(theme, config.currency || "INR"), config.options);
   if (config.type === "doughnut") delete options.scales;
   const existing = registry.get(chartId);

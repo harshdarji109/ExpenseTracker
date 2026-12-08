@@ -158,6 +158,6 @@ export async function deleteUserAccount(password) {
 export function getRedirectTarget(search = window.location.search) {
   // URLSearchParams already decodes the outer query parameter.
   const next = new URLSearchParams(search).get("next");
-  const pages = /^(dashboard|money|expenses|expense-form|categories|budgets|savings|reports|profile|settings)\.html(?:\?.*)?$/;
+  const pages = /^(dashboard|money|subscriptions|expenses|expense-form|categories|budgets|savings|reports|profile|settings)\.html(?:\?.*)?$/;
   return next && pages.test(next) ? next : "dashboard.html";
 }

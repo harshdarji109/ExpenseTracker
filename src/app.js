@@ -7,8 +7,8 @@ import { closeModal } from "./components/modal.js";
 import { loadingLayout } from "./components/loading-layout.js";
 import { startPage } from "./utils/start-page.js";
 
-const pages = import.meta.glob("./pages/{dashboard,money,expenses,expense-form,categories,budgets,savings,reports,profile,settings}.js");
-const templates = import.meta.glob("../{dashboard,money,expenses,expense-form,categories,budgets,savings,reports,profile,settings}.html", { query: "?raw", import: "default" });
+const pages = import.meta.glob("./pages/{dashboard,money,subscriptions,expenses,expense-form,categories,budgets,savings,reports,profile,settings}.js");
+const templates = import.meta.glob("../{dashboard,money,subscriptions,expenses,expense-form,categories,budgets,savings,reports,profile,settings}.html", { query: "?raw", import: "default" });
 let current;
 let owner;
 

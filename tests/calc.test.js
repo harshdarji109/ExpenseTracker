@@ -327,3 +327,85 @@ test("short history never projects a total", () => {
   assert.equal(spendingOutlook([],new Date()).forecast,null);
   assert.equal(spendingOutlook(historyRows.slice(0,2),new Date(2027,0,1)).forecast,null);
 });
+import { loadRates } from "../src/utils/rates.js";
+test("display conversion keeps INR intact and falls back safely without rates", async t => {
+  t.mock.method(globalThis, "fetch", async () => ({ok:false}));
+  await loadRates("USD");
+  assert.equal(formatCurrency(200000,"USD"),formatCurrency(200000,"INR"));
+  globalThis.fetch.mock.mockImplementation(async () => ({ok:true,json:async()=>({
+    date:new Date().toISOString().slice(0,10),inr:{usd:0.010805,eur:0.01,gbp:0.009,aed:0.04}
+  })}));
+  await loadRates("USD");
+  assert.equal(formatCurrency(200000,"USD"),"$21.61");
+  assert.match(formatCurrency(200000,"INR"),/2,000/);
+});
+
+import { resumeDate } from "../src/utils/ledger.js";
+test("resume skips paused months and preserves month-end billing", () => {
+  const rule = { frequency:"monthly", anchor:31, nextDate:"2027-01-31" };
+  assert.equal(resumeDate(rule,"2027-03-01"),"2027-03-31");
+  assert.equal(resumeDate(rule,"2027-02-28"),"2027-02-28");
+  assert.equal(resumeDate(rule,"2027-01-01"),rule.nextDate);
+});
+test("resume keeps weekly and yearly billing dates", () => {
+  assert.equal(resumeDate({frequency:"weekly",nextDate:"2026-12-01"},"2026-12-09"),"2026-12-15");
+  assert.equal(resumeDate({frequency:"yearly",nextDate:"2024-02-29",anchor:29},"2027-03-01"),"2028-02-29");
+});
+
+import { resumeSchedule } from "../src/utils/ledger.js";
+test("Spotify can keep the 7th or restart on February 26", () => {
+  const paused = {active:false,frequency:"monthly",anchor:7,nextDate:"2027-01-07"};
+  const now = "2027-02-26";
+  assert.deepEqual(resumeSchedule(paused,now),{active:true,nextDate:"2027-03-07"});
+  const restarted = {...paused,...resumeSchedule(paused,now,now)};
+  assert.deepEqual(dueDates(restarted,now,40).dates,[now]);
+  assert.deepEqual(dueDates(restarted,"2027-03-26",40).dates,[now,"2027-03-26"]);
+  assert.deepEqual(dueDates({...paused,...resumeSchedule(paused,now,"2027-04-02")},now,40).dates,[]);
+});
+
+import { subscriptionSummary } from "../src/utils/subscriptions.js";
+test("subscription totals exclude trials, pauses and cancellations", () => {
+  const plan = {active:true,frequency:"monthly",amountPaise:11900,nextDate:"2027-02-26",reminderDays:3};
+  const result = subscriptionSummary([plan,{...plan,active:false},{...plan,active:false,cancelledOn:"2027-01-01"},
+    {...plan,active:false,trial:true},{...plan,frequency:"yearly",amountPaise:120000,reminderDays:-1},
+    {...plan,frequency:"weekly",amountPaise:300,nextDate:"2027-02-27"}],"2027-02-23");
+  assert.equal(result.monthly,23200);
+  assert.equal(result.annual,278400);
+  assert.equal(result.active,3);
+  assert.equal(result.reminders.length,2);
+  assert.equal(result.upcoming.length,4);
+});
+
+import { firstBilling } from "../src/utils/ledger.js";
+test("first billing skips recorded payments and trials and preserves month-end anchors", () => {
+  const args = ["2026-12-07","monthly","2027-01-07","2026-12-08"];
+  assert.deepEqual(firstBilling(...args,false,false),{suggested:"2027-01-07",anchor:7,recordFirst:true});
+  assert.equal(firstBilling(...args,true,false).recordFirst,false);
+  assert.equal(firstBilling(...args,false,true).recordFirst,false);
+  assert.equal(firstBilling("2027-01-31","monthly","2027-02-28").anchor,31);
+  assert.equal(firstBilling("2027-01-31","monthly","2027-02-26").anchor,26);
+  assert.equal(firstBilling("2026-12-07","weekly").suggested,"2026-12-14");
+  assert.equal(firstBilling("2026-12-07","yearly").suggested,"2027-12-07");
+});
+
+import { detect, categoryTotals } from "../src/utils/plan-types.js";
+test("subscription types detect brands and group active annual costs", () => {
+  assert.equal(detect("Spotify Premium"),"Music & Audio");
+  assert.equal(detect("YouTube Music"),"Music & Audio");
+  assert.equal(detect("Amazon Prime Video"),"Streaming & OTT");
+  assert.equal(detect("ChatGPT Plus"),"AI Tools");
+  const r={active:true,title:"Netflix",amountPaise:100,frequency:"monthly"};
+  assert.deepEqual(categoryTotals([r,{...r,planCategory:"Family",frequency:"yearly"},{...r,active:false}]),[["Streaming & OTT",1200],["Family",100]]);
+});
+
+import { renewalWindow } from "../src/utils/subscriptions.js";
+test("renewal filters include boundaries, repeat charges and exclude trial costs",()=>{
+  const plan={active:true,nextDate:"2027-01-31",anchor:31,frequency:"monthly",amountPaise:6900};
+  const items=[plan,{...plan,active:false},{...plan,active:false,trial:true,nextDate:"2027-01-25"}];
+  const week=renewalWindow(items,"2027-01-24",7);
+  assert.deepEqual(week.entries.map(e=>e.days),[1,7]);
+  assert.equal(week.total,6900);
+  assert.equal(renewalWindow(items,"2027-01-24",90).total,20700);
+  assert.equal(renewalWindow([{...plan,frequency:"weekly"}],"2027-01-24",15).total,13800);
+  assert.equal(renewalWindow(items,"2027-01-01",30).total,6900);
+});

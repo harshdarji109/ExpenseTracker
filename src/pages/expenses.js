@@ -1,3 +1,4 @@
+import { rate } from "../utils/rates.js";
 
 import {
   deleteExpense,
@@ -108,7 +109,7 @@ export function mount({ initProtectedPage, byId, signal }) {
       category?.categoryName || "Uncategorized",
       PAYMENT_METHOD_LABELS[expense.paymentMethod] || "",
       formatDate(expense.expenseDate),
-      fromPaise(expense.amountPaise).toFixed(2)
+      fromPaise(expense.amountPaise).toFixed(2), (fromPaise(expense.amountPaise) * (rate(state.currency) || 1)).toFixed(2)
     ].join(" ").toLowerCase();
     return haystack.includes(term);
   }

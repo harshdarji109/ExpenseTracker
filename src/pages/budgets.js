@@ -259,7 +259,7 @@ export function mount({ initProtectedPage, byId, signal }) {
           <div class="form-field span-2">
             <label for="budgetAmount">${overall ? "Overall monthly budget" : "Category budget amount"} *</label>
             <div class="input-group">
-              <span class="input-prefix">${escapeHtml(currencySymbol(state.currency))}</span>
+              <span class="input-prefix">${escapeHtml(currencySymbol("INR"))}</span>
               <input class="form-control" type="text" id="budgetAmount" name="amount" inputmode="decimal" placeholder="0.00" value="${amount ? escapeHtml(formatPaiseInput(amount)) : ""}" required />
             </div>
             <span class="form-hint">${overall

@@ -2,6 +2,7 @@ const NAV_ITEMS = [
   { key: "dashboard", label: "Dashboard", href: "dashboard.html", icon: "layout-dashboard" },
   { key: "expenses", label: "Expenses", href: "expenses.html", icon: "receipt-text" },
   { key: "money", label: "Money", href: "money.html", icon: "landmark" },
+  { key: "subscriptions", label: "Subscriptions", href: "subscriptions.html", icon: "calendar-clock" },
   { key: "categories", label: "Categories", href: "categories.html", icon: "tags" },
   { key: "budgets", label: "Budgets", href: "budgets.html", icon: "wallet" },
   { key: "savings", label: "Savings Goals", href: "savings.html", icon: "piggy-bank" },

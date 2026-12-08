@@ -237,3 +237,37 @@ test("wallets, income and schedules enforce ownership and valid references", asy
     await assertFails(deleteDoc(doc(other,ref.path)));
   }
 });
+test("subscription reminders, trials and cancellation stay owner-only", async () => {
+  const db = alice().firestore();
+  await assertSucceeds(setDoc(doc(db,"users/alice/categories/food"),category()));
+  const ref = doc(db,"users/alice/recurring/plan");
+  await assertSucceeds(setDoc(ref,{title:"Spotify",walletId:null,amountPaise:11900,kind:"expense",
+    frequency:"monthly",categoryId:"food",paymentMethod:"cash",anchor:7,nextDate:"2027-01-07",
+    active:true,reminderDays:3,trial:false,cancelledOn:null}));
+  await assertSucceeds(updateDoc(ref,{startDate:"2026-12-07"}));
+  await assertFails(updateDoc(ref,{startDate:"2027-02-07"}));
+  await assertSucceeds(updateDoc(ref,{planCategory:"Music & Audio"}));
+  await assertFails(updateDoc(ref,{planCategory:""}));
+  await assertFails(updateDoc(ref,{planCategory:"x".repeat(41)}));
+  await assertFails(updateDoc(ref,{reminderDays:8}));
+  await assertFails(updateDoc(ref,{trial:true}));
+  await assertFails(updateDoc(ref,{cancelledOn:"2027-01-02"}));
+  await assertSucceeds(updateDoc(ref,{active:false,trial:true}));
+  await assertSucceeds(updateDoc(ref,{trial:false,cancelledOn:"2027-01-02"}));
+  await assertFails(updateDoc(doc(bob().firestore(),ref.path),{active:true,cancelledOn:null}));
+  await assertSucceeds(updateDoc(ref,{active:true,cancelledOn:null,anchor:26,nextDate:"2027-02-26"}));
+});
+import { writeBatch } from "firebase/firestore";
+test("Spotify subscription and initial payment commit together", async () => {
+  const db = alice().firestore();
+  await setDoc(doc(db,"users/alice/categories/entertainment"),category());
+  const plan = doc(db,"users/alice/recurring/spotify");
+  const payment = doc(db,"users/alice/expenses/spotify_2026-12-07");
+  const batch = writeBatch(db);
+  const shared = {title:"Spotify",walletId:null,amountPaise:11900,categoryId:"entertainment",paymentMethod:"cash"};
+  batch.set(plan,{...shared,kind:"expense",frequency:"monthly",anchor:7,nextDate:"2027-01-07",
+    active:true,reminderDays:3,trial:false,cancelledOn:null,startDate:"2026-12-07",planCategory:"Music & Audio"});
+  batch.set(payment,{...shared,expenseDate:new Date(2026,11,7,12),description:"Recurring expense",createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
+  await assertSucceeds(batch.commit());
+  await assertSucceeds(getDoc(payment));
+});

@@ -155,7 +155,7 @@ export function mount({ initProtectedPage, byId, signal }) {
           <div class="form-field">
             <label for="goalTarget">Target amount *</label>
             <div class="input-group">
-              <span class="input-prefix">${escapeHtml(currencySymbol(state.currency))}</span>
+              <span class="input-prefix">${escapeHtml(currencySymbol("INR"))}</span>
               <input class="form-control" type="text" id="goalTarget" name="targetAmount" inputmode="decimal" placeholder="0.00" value="${goal?.targetAmountPaise ? escapeHtml(formatPaiseInput(goal.targetAmountPaise)) : ""}" required />
             </div>
             <span class="form-error" hidden></span>
@@ -314,7 +314,7 @@ export function mount({ initProtectedPage, byId, signal }) {
           <div class="form-field">
             <label for="contributionAmount">Amount *</label>
             <div class="input-group">
-              <span class="input-prefix">${escapeHtml(currencySymbol(state.currency))}</span>
+              <span class="input-prefix">${escapeHtml(currencySymbol("INR"))}</span>
               <input class="form-control" type="text" id="contributionAmount" name="amount" inputmode="decimal" placeholder="0.00" required />
             </div>
             <span class="form-error" hidden></span>
@@ -438,7 +438,7 @@ export function mount({ initProtectedPage, byId, signal }) {
           <div class="form-field">
             <label for="editContributionAmount">Amount *</label>
             <div class="input-group">
-              <span class="input-prefix">${escapeHtml(currencySymbol(state.currency))}</span>
+              <span class="input-prefix">${escapeHtml(currencySymbol("INR"))}</span>
               <input class="form-control" type="text" id="editContributionAmount" name="amount" inputmode="decimal" value="${escapeHtml(formatPaiseInput(contribution?.amountPaise || 0))}" required />
             </div>
             <span class="form-error" hidden></span>

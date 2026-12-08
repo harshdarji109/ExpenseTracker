@@ -1,3 +1,6 @@
+import { schedules } from "../services/ledger.service.js";
+import { subscriptionSummary, reminderText } from "../utils/subscriptions.js";
+import { toDateInputValue } from "../utils/date.js";
 import { incomeTotal } from "../services/ledger.service.js";
 import { destroyAllCharts } from "../utils/charts.js";
 
@@ -438,6 +441,17 @@ export function mount({ initProtectedPage, byId, signal }) {
     month.textContent = new Date().toLocaleDateString("en-IN",{month:"long",year:"numeric"});
     document.querySelector(".topbar-actions").prepend(month);
     state.user = session.user;
+    schedules(session.user.uid).then(records => {
+      if (signal.aborted) return;
+      const plans = records.filter(r => r.reminderDays != null);
+      const { reminders } = subscriptionSummary(plans, toDateInputValue(new Date()));
+      if (!reminders.length) return;
+      const link = document.createElement("a");
+      link.className = "card plan-alert";
+      link.href = "subscriptions.html";
+      link.textContent = reminders.map(reminderText).join(" / ") + " - View subscriptions";
+      byId("statsGrid").before(link);
+    }).catch(() => { if (!signal.aborted) toast.warning("Subscription reminders unavailable."); });
     state.profile = session.profile;
     state.currency = session.profile?.currency || "INR";
 

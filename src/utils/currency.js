@@ -1,3 +1,4 @@
+import { rate } from "./rates.js";
 import { DEFAULT_CURRENCY, MAX_AMOUNT_PAISE } from "./constants.js";
 
 const LOCALES = {
@@ -37,6 +38,7 @@ export function currencySymbol(currency = DEFAULT_CURRENCY) {
 }
 
 export function formatCurrency(paise, currency = DEFAULT_CURRENCY, options = {}) {
+  if (!rate(currency)) currency = "INR";
   const locale = LOCALES[currency] || "en-IN";
   try {
     return new Intl.NumberFormat(locale, {
@@ -45,7 +47,7 @@ export function formatCurrency(paise, currency = DEFAULT_CURRENCY, options = {})
       minimumFractionDigits: 0,
       maximumFractionDigits: 2,
       ...options
-    }).format(fromPaise(paise));
+    }).format(fromPaise(paise) * rate(currency));
   } catch {
     return `₹${fromPaise(paise).toFixed(2)}`;
   }
@@ -60,6 +62,7 @@ export function formatNumber(value, options = {}) {
 }
 
 export function formatCompactCurrency(paise, currency = DEFAULT_CURRENCY) {
+  if (!rate(currency)) currency = "INR";
   const locale = LOCALES[currency] || "en-IN";
   try {
     return new Intl.NumberFormat(locale, {
@@ -67,7 +70,7 @@ export function formatCompactCurrency(paise, currency = DEFAULT_CURRENCY) {
       currency,
       notation: "compact",
       maximumFractionDigits: 1
-    }).format(fromPaise(paise));
+    }).format(fromPaise(paise) * rate(currency));
   } catch {
     return formatCurrency(paise, currency);
   }

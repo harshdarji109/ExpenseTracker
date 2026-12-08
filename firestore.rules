@@ -131,7 +131,23 @@ service cloud.firestore {
         allow read, delete: if isOwner(userId);
         allow create, update: if isOwner(userId)
           && request.resource.data.keys().hasOnly(['title','amountPaise','walletId','kind','categoryId',
-                'frequency','anchor','nextDate','active','paymentMethod'])
+                'frequency','anchor','nextDate','active','paymentMethod','reminderDays','cancelledOn','trial','startDate','planCategory'])
+          && (!('planCategory' in request.resource.data) ||
+              ('reminderDays' in request.resource.data && isNonEmptyString(request.resource.data.planCategory, 40)))
+          && (!('startDate' in request.resource.data) ||
+              ('reminderDays' in request.resource.data &&
+               request.resource.data.startDate is string &&
+               request.resource.data.startDate.matches('^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$') &&
+               request.resource.data.startDate <= request.resource.data.nextDate))
+          && (!request.resource.data.keys().hasAny(['reminderDays','cancelledOn','trial']) ||
+            (request.resource.data.kind == 'expense'
+              && request.resource.data.reminderDays in [-1,0,1,3,7]
+              && request.resource.data.trial is bool
+              && (!request.resource.data.trial || !request.resource.data.active)
+              && (request.resource.data.cancelledOn == null ||
+                (!request.resource.data.active && !request.resource.data.trial &&
+                 request.resource.data.cancelledOn is string &&
+                 request.resource.data.cancelledOn.matches('^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$')))))
           && isNonEmptyString(request.resource.data.title, 80)
           && isValidAmount(request.resource.data.amountPaise)
           && walletExists(request.resource.data.walletId)
